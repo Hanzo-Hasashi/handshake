@@ -309,6 +309,31 @@ button {
   min-height: 86px;
 }
 
+.field-input-error {
+  border-color: var(--alert) !important;
+  background-color: var(--alert-bg);
+}
+
+.field-error-text {
+  font-size: 0.76rem;
+  color: var(--alert);
+  margin-top: 2px;
+}
+
+section[id] {
+  scroll-margin-top: calc(var(--header-height) + 18px);
+}
+
+.skeleton-bar {
+  height: 14px;
+  border-radius: 2px;
+  background-color: var(--bg-tinted);
+}
+
+.print-only {
+  display: none;
+}
+
 /* Quiet Matte Status Tags */
 .status-tag {
   display: inline-flex;
@@ -403,6 +428,10 @@ button {
 
   .no-print {
     display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
   }
 
   .deed-print-target {

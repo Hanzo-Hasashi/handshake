@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
@@ -18,25 +18,43 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  const isNavActive = (href: string) => {
+    if (href.startsWith("/#")) return false;
+    const base = href.split("/").slice(0, 2).join("/");
+    return pathname === base || pathname.startsWith(`${base}/`);
+  };
+
   return (
     <header className={`${styles.header} no-print`}>
       <div className={`container ${styles.inner}`}>
         <div className={styles.left}>
-          <Link href="/" className={styles.brand} aria-label="Handshake Home">
+          <Link
+            href="/"
+            className={styles.brand}
+            aria-label="Handshake Home"
+            onClick={() => setOpen(false)}
+          >
             <BrandMark size={24} />
             <span className={styles.brandName}>Handshake</span>
           </Link>
 
           <nav className={styles.nav} aria-label="Primary Navigation">
             {NAV_ITEMS.map((item) => {
-              const base = item.href.split("/").slice(0, 2).join("/");
-              const active =
-                !item.href.startsWith("/#") &&
-                (pathname === base || pathname.startsWith(`${base}/`));
+              const active = isNavActive(item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={active ? "page" : undefined}
                   className={`${styles.navLink} ${active ? styles.navLinkActive : ""}`}
                 >
                   {item.label}
@@ -58,7 +76,7 @@ export function SiteHeader() {
           <button
             type="button"
             className={styles.mobileToggle}
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
@@ -68,17 +86,22 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <div className={styles.mobileDrawer}>
-          {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={styles.mobileLink}
-              onClick={() => setOpen(false)}
-            >
-              {item.label}
-            </Link>
-          ))}
+        <nav className={styles.mobileDrawer} aria-label="Mobile Navigation">
+          {NAV_ITEMS.map((item) => {
+            const active = isNavActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={styles.mobileLink}
+                style={active ? { fontWeight: 600, color: "var(--seal)" } : undefined}
+                onClick={() => setOpen(false)}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
           <Link
             href="/create"
             className={`btn btn-ink ${styles.mobileCta}`}
@@ -86,7 +109,7 @@ export function SiteHeader() {
           >
             Write an agreement
           </Link>
-        </div>
+        </nav>
       )}
     </header>
   );

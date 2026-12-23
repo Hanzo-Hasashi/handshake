@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useMemo, useState } from "react";
+import React, { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Plus, Trash2, Upload, ArrowRight } from "lucide-react";
 import type { CurrencyCode, DealCategory } from "@/types/handshake";
@@ -19,6 +19,13 @@ interface MilestoneDraft {
   title: string;
   amount: string;
   dueDate: string;
+}
+
+interface FieldErrors {
+  title?: string;
+  summary?: string;
+  creatorName?: string;
+  counterpartyName?: string;
 }
 
 function compressImageToDataUrl(file: File): Promise<string> {
@@ -58,29 +65,57 @@ function ComposerInner() {
   const searchParams = useSearchParams();
   const initialTemplateParam = searchParams.get("template");
 
-  const [category, setCategory] = useState<DealCategory>("friendly-loan");
-  const [title, setTitle] = useState("");
-  const [summary, setSummary] = useState("");
-  const [currency, setCurrency] = useState<CurrencyCode>("ZMW");
-  const [amount, setAmount] = useState("4500");
-  const [dueDate, setDueDate] = useState(() => addDaysIso(30));
+  const initialTemplate = useMemo(
+    () =>
+      DEAL_TEMPLATES.find((t) => t.id === initialTemplateParam) ||
+      DEAL_TEMPLATES[0],
+    [initialTemplateParam]
+  );
+
+  const [mobilePane, setMobilePane] = useState<"edit" | "preview">("edit");
+  const [category, setCategory] = useState<DealCategory>(initialTemplate.id);
+  const [title, setTitle] = useState(initialTemplate.defaultTitle);
+  const [summary, setSummary] = useState(initialTemplate.defaultSummary);
+  const [currency, setCurrency] = useState<CurrencyCode>(
+    initialTemplate.defaultCurrency
+  );
+  const [amount, setAmount] = useState(String(initialTemplate.defaultAmount));
+  const [dueDate, setDueDate] = useState(() =>
+    addDaysIso(
+      Math.max(...initialTemplate.defaultMilestones.map((m) => m.daysFromNow), 14)
+    )
+  );
 
   const [creatorName, setCreatorName] = useState("");
   const [creatorPhone, setCreatorPhone] = useState("+260 ");
-  const [creatorRole, setCreatorRole] = useState("Lender");
+  const [creatorRole, setCreatorRole] = useState(initialTemplate.creatorRole);
 
   const [counterpartyName, setCounterpartyName] = useState("");
   const [counterpartyPhone, setCounterpartyPhone] = useState("+260 ");
-  const [counterpartyRole, setCounterpartyRole] = useState("Borrower");
+  const [counterpartyRole, setCounterpartyRole] = useState(
+    initialTemplate.counterpartyRole
+  );
 
-  const [conditions, setConditions] = useState<string[]>([]);
-  const [milestones, setMilestones] = useState<MilestoneDraft[]>([]);
+  const [conditions, setConditions] = useState<string[]>([
+    ...initialTemplate.defaultConditions,
+  ]);
+  const [milestones, setMilestones] = useState<MilestoneDraft[]>(() =>
+    initialTemplate.defaultMilestones.map((m, idx) => ({
+      id: `m-${initialTemplate.id}-${idx}`,
+      title: m.title,
+      amount: String(Math.round(initialTemplate.defaultAmount * m.amountRatio)),
+      dueDate: addDaysIso(m.daysFromNow),
+    }))
+  );
   const [attachmentUrl, setAttachmentUrl] = useState<string | undefined>(undefined);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
 
   const applyTemplate = (templateId: DealCategory) => {
     setCategory(templateId);
+    setFieldErrors({});
+    setFormError(null);
     const tpl = DEAL_TEMPLATES.find((t) => t.id === templateId);
     if (!tpl) {
       setTitle("");
@@ -90,7 +125,7 @@ function ComposerInner() {
       setConditions([""]);
       setMilestones([
         {
-          id: `m-${Date.now()}`,
+          id: "m-custom-0",
           title: "Final Settlement",
           amount: amount || "0",
           dueDate: addDaysIso(14),
@@ -119,17 +154,13 @@ function ComposerInner() {
     );
   };
 
-  useEffect(() => {
-    const matched = DEAL_TEMPLATES.find((t) => t.id === initialTemplateParam);
-    applyTemplate(matched ? matched.id : "friendly-loan");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialTemplateParam]);
-
   const numericAmount = Number(amount) || 0;
   const milestonesTotal = useMemo(
     () => milestones.reduce((sum, m) => sum + (Number(m.amount) || 0), 0),
     [milestones]
   );
+  const milestoneMismatch =
+    numericAmount > 0 && milestones.length > 0 && milestonesTotal !== numericAmount;
 
   const splitMilestonesEvenly = () => {
     if (milestones.length === 0 || numericAmount <= 0) return;
@@ -150,24 +181,35 @@ function ComposerInner() {
       const dataUrl = await compressImageToDataUrl(file);
       setAttachmentUrl(dataUrl);
     } catch {
-      setError("Could not process that image. Please upload a JPG or PNG file.");
+      setFormError("Could not process that image. Please upload a JPG or PNG file.");
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
+    setFormError(null);
 
-    if (!title.trim()) {
-      setError("Enter a clear agreement title.");
-      return;
-    }
-    if (!summary.trim()) {
-      setError("Enter a plain-language summary of what is agreed.");
-      return;
-    }
-    if (!creatorName.trim() || !counterpartyName.trim()) {
-      setError("Enter full names for both Party A and Party B.");
+    const nextErrors: FieldErrors = {};
+    if (!title.trim()) nextErrors.title = "Enter a short, clear title for this agreement.";
+    if (!summary.trim()) nextErrors.summary = "Describe in plain words what both sides are promising.";
+    if (!creatorName.trim()) nextErrors.creatorName = "Enter your full name.";
+    if (!counterpartyName.trim()) nextErrors.counterpartyName = "Enter the other person's full name.";
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      setMobilePane("edit");
+      const firstId = nextErrors.title
+        ? "deal-title"
+        : nextErrors.summary
+          ? "deal-summary"
+          : nextErrors.creatorName
+            ? "creator-name"
+            : "counterparty-name";
+      window.setTimeout(() => {
+        const el = document.getElementById(firstId);
+        el?.focus();
+        el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 40);
       return;
     }
 
@@ -199,13 +241,13 @@ function ComposerInner() {
 
       router.push(`/deal/${created.code}?created=1`);
     } catch {
-      setError("Could not create your Handshake draft. Please try again.");
+      setFormError("Could not save your Handshake draft. Please try again.");
       setSubmitting(false);
     }
   };
 
   const previewDeal = {
-    code: "HSK-PREVIEW",
+    code: "DRAFT",
     category,
     title,
     summary,
@@ -223,7 +265,7 @@ function ComposerInner() {
     counterpartyOtpVerified: false,
     conditions,
     attachmentUrl,
-    draftHash: "Computed with SHA-256 when draft is locked",
+    draftHash: "Computed with SHA-256 when draft is saved",
   };
 
   return (
@@ -236,7 +278,7 @@ function ComposerInner() {
       </div>
 
       {/* Underline Template Bar */}
-      <div className={styles.templateBar} role="tablist" aria-label="Templates">
+      <div className={styles.templateBar} role="tablist" aria-label="Agreement templates">
         {DEAL_TEMPLATES.map((tpl) => (
           <button
             key={tpl.id}
@@ -264,12 +306,42 @@ function ComposerInner() {
         </button>
       </div>
 
+      {/* Mobile Write / Preview Switcher */}
+      <div className={styles.mobileModeSwitch} role="tablist" aria-label="Editor view">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobilePane === "edit"}
+          className={`${styles.mobileModeBtn} ${
+            mobilePane === "edit" ? styles.mobileModeBtnActive : ""
+          }`}
+          onClick={() => setMobilePane("edit")}
+        >
+          Write terms
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobilePane === "preview"}
+          className={`${styles.mobileModeBtn} ${
+            mobilePane === "preview" ? styles.mobileModeBtnActive : ""
+          }`}
+          onClick={() => setMobilePane("preview")}
+        >
+          Live preview
+        </button>
+      </div>
+
       <form onSubmit={handleSubmit} className={styles.composerGrid} noValidate>
-        {/* Unified White Document Form */}
-        <div className={styles.formSheet}>
+        {/* Unified Document Form */}
+        <div
+          className={`${styles.formSheet} ${
+            mobilePane === "preview" ? styles.hideOnMobile : ""
+          }`}
+        >
           <section className={styles.formSection}>
             <div className={styles.sectionHead}>
-              <h2 className={styles.sectionTitle}>Terms &amp; value</h2>
+              <h2 className={styles.sectionTitle}>Terms &amp; amount</h2>
               <span className={styles.sectionNum}>01</span>
             </div>
 
@@ -280,12 +352,19 @@ function ComposerInner() {
               <input
                 id="deal-title"
                 type="text"
-                className="field-input"
+                className={`field-input ${fieldErrors.title ? "field-input-error" : ""}`}
                 placeholder="e.g., Personal Loan — Car Repair"
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  if (fieldErrors.title) setFieldErrors((p) => ({ ...p, title: undefined }));
+                }}
+                aria-invalid={Boolean(fieldErrors.title)}
                 required
               />
+              {fieldErrors.title && (
+                <span className="field-error-text">{fieldErrors.title}</span>
+              )}
             </div>
 
             <div className="field-group">
@@ -294,12 +373,19 @@ function ComposerInner() {
               </label>
               <textarea
                 id="deal-summary"
-                className="field-textarea"
+                className={`field-textarea ${fieldErrors.summary ? "field-input-error" : ""}`}
                 placeholder="State clearly what is being lent, built, sold, or delivered."
                 value={summary}
-                onChange={(e) => setSummary(e.target.value)}
+                onChange={(e) => {
+                  setSummary(e.target.value);
+                  if (fieldErrors.summary) setFieldErrors((p) => ({ ...p, summary: undefined }));
+                }}
+                aria-invalid={Boolean(fieldErrors.summary)}
                 required
               />
+              {fieldErrors.summary && (
+                <span className="field-error-text">{fieldErrors.summary}</span>
+              )}
             </div>
 
             <div className={styles.row3}>
@@ -338,7 +424,7 @@ function ComposerInner() {
 
               <div className="field-group">
                 <label htmlFor="deal-due-date" className="field-label">
-                  Target completion
+                  By date
                 </label>
                 <input
                   id="deal-due-date"
@@ -353,13 +439,13 @@ function ComposerInner() {
 
           <section className={styles.formSection}>
             <div className={styles.sectionHead}>
-              <h2 className={styles.sectionTitle}>Parties</h2>
+              <h2 className={styles.sectionTitle}>Both people</h2>
               <span className={styles.sectionNum}>02</span>
             </div>
 
             <div className={styles.partySplit}>
               <div className={styles.partyCol}>
-                <span className={styles.partyTag}>Party A · Initiator</span>
+                <span className={styles.partyTag}>From · You</span>
                 <div className="field-group">
                   <label htmlFor="creator-name" className="field-label">
                     Full name
@@ -367,12 +453,21 @@ function ComposerInner() {
                   <input
                     id="creator-name"
                     type="text"
-                    className="field-input"
+                    className={`field-input ${fieldErrors.creatorName ? "field-input-error" : ""}`}
                     placeholder="e.g., Mutale Banda"
                     value={creatorName}
-                    onChange={(e) => setCreatorName(e.target.value)}
+                    onChange={(e) => {
+                      setCreatorName(e.target.value);
+                      if (fieldErrors.creatorName) {
+                        setFieldErrors((p) => ({ ...p, creatorName: undefined }));
+                      }
+                    }}
+                    aria-invalid={Boolean(fieldErrors.creatorName)}
                     required
                   />
+                  {fieldErrors.creatorName && (
+                    <span className="field-error-text">{fieldErrors.creatorName}</span>
+                  )}
                 </div>
                 <div className="field-group">
                   <label htmlFor="creator-phone" className="field-label">
@@ -401,7 +496,7 @@ function ComposerInner() {
               </div>
 
               <div className={styles.partyCol}>
-                <span className={styles.partyTag}>Party B · Counterparty</span>
+                <span className={styles.partyTag}>With · Other person</span>
                 <div className="field-group">
                   <label htmlFor="counterparty-name" className="field-label">
                     Full name
@@ -409,12 +504,25 @@ function ComposerInner() {
                   <input
                     id="counterparty-name"
                     type="text"
-                    className="field-input"
+                    className={`field-input ${
+                      fieldErrors.counterpartyName ? "field-input-error" : ""
+                    }`}
                     placeholder="e.g., Chanda Mwale"
                     value={counterpartyName}
-                    onChange={(e) => setCounterpartyName(e.target.value)}
+                    onChange={(e) => {
+                      setCounterpartyName(e.target.value);
+                      if (fieldErrors.counterpartyName) {
+                        setFieldErrors((p) => ({ ...p, counterpartyName: undefined }));
+                      }
+                    }}
+                    aria-invalid={Boolean(fieldErrors.counterpartyName)}
                     required
                   />
+                  {fieldErrors.counterpartyName && (
+                    <span className="field-error-text">
+                      {fieldErrors.counterpartyName}
+                    </span>
+                  )}
                 </div>
                 <div className="field-group">
                   <label htmlFor="counterparty-phone" className="field-label">
@@ -446,7 +554,7 @@ function ComposerInner() {
 
           <section className={styles.formSection}>
             <div className={styles.sectionHead}>
-              <h2 className={styles.sectionTitle}>Conditions</h2>
+              <h2 className={styles.sectionTitle}>What we agreed</h2>
               <span className={styles.sectionNum}>03</span>
             </div>
 
@@ -501,7 +609,7 @@ function ComposerInner() {
                 <div key={ms.id} className={styles.milestoneRow}>
                   <input
                     type="text"
-                    className="field-input"
+                    className={`field-input ${styles.milestoneTitleInput}`}
                     placeholder="Milestone description"
                     value={ms.title}
                     onChange={(e) =>
@@ -579,7 +687,7 @@ function ComposerInner() {
                     className="btn btn-ghost btn-sm"
                     onClick={splitMilestonesEvenly}
                   >
-                    Split evenly
+                    {milestoneMismatch ? "Sync to total" : "Split evenly"}
                   </button>
                 )}
               </div>
@@ -587,7 +695,9 @@ function ComposerInner() {
               {numericAmount > 0 && (
                 <span
                   className={`${styles.sumText} ${
-                    milestonesTotal === numericAmount ? styles.sumTextMatch : ""
+                    milestonesTotal === numericAmount
+                      ? styles.sumTextMatch
+                      : styles.sumTextWarn
                   }`}
                 >
                   {formatMoney(milestonesTotal, currency)} /{" "}
@@ -599,7 +709,7 @@ function ComposerInner() {
 
           <section className={styles.formSection}>
             <div className={styles.sectionHead}>
-              <h2 className={styles.sectionTitle}>Reference attachment (optional)</h2>
+              <h2 className={styles.sectionTitle}>Attached photo (optional)</h2>
               <span className={styles.sectionNum}>05</span>
             </div>
 
@@ -614,13 +724,13 @@ function ComposerInner() {
                   />
                   <div>
                     <div className="field-label">Photo attached</div>
-                    <div className="field-hint">Embedded on the deed certificate.</div>
+                    <div className="field-hint">Included on the agreement sheet.</div>
                   </div>
                 </div>
               ) : (
                 <div>
-                  <div className="field-label">Item serial, sketch, or receipt photo</div>
-                  <div className="field-hint">Compressed automatically for low-bandwidth sharing.</div>
+                  <div className="field-label">Item serial, timber sketch, or receipt photo</div>
+                  <div className="field-hint">Compressed automatically for fast mobile loading.</div>
                 </div>
               )}
 
@@ -649,11 +759,11 @@ function ComposerInner() {
             </div>
           </section>
 
-          {error && <div className={styles.errorBanner}>{error}</div>}
+          {formError && <div className={styles.errorBanner}>{formError}</div>}
 
           <div className={styles.submitFooter}>
             <span className={styles.submitHint}>
-              Generates a unique Deal Code &amp; SHA-256 draft digest.
+              Generates a Deal Code &amp; SHA-256 draft fingerprint ready for WhatsApp.
             </span>
             <button
               type="submit"
@@ -661,17 +771,22 @@ function ComposerInner() {
               className="btn btn-ink"
               disabled={submitting}
             >
-              {submitting ? "Generating deed..." : "Lock draft & continue"}
+              {submitting ? "Saving draft..." : "Save draft & continue"}
               <ArrowRight size={15} />
             </button>
           </div>
         </div>
 
-        {/* Sticky Live Covenant Preview */}
-        <aside className={styles.previewCol} aria-label="Live Deed Preview">
+        {/* Sticky Live Preview */}
+        <aside
+          className={`${styles.previewCol} ${
+            mobilePane === "edit" ? styles.hideOnMobile : ""
+          }`}
+          aria-label="Live Agreement Preview"
+        >
           <div className={styles.previewBar}>
-            <span>Specimen preview</span>
-            <span>Live</span>
+            <span>Live preview</span>
+            <span>Updates as you write</span>
           </div>
           <DeedCard deal={previewDeal} compact />
         </aside>
@@ -684,8 +799,9 @@ export default function CreateHandshakePage() {
   return (
     <Suspense
       fallback={
-        <div className="container" style={{ padding: "56px 28px", color: "var(--ink-muted)" }}>
-          Loading composer...
+        <div className="container" style={{ padding: "56px 28px" }}>
+          <div className="skeleton-bar" style={{ width: "220px", height: "24px", marginBottom: "16px" }} />
+          <div className="skeleton-bar" style={{ width: "100%", height: "320px" }} />
         </div>
       }
     >

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import {
@@ -30,6 +30,7 @@ import {
 import { DeedCard } from "@/components/DeedCard";
 import { SignaturePad } from "@/components/SignaturePad";
 import { VoiceAffirmationRecorder } from "@/components/VoiceAffirmationRecorder";
+import { Toast } from "@/components/Toast";
 import styles from "./page.module.css";
 
 export default function DealRoomPage() {
@@ -42,12 +43,13 @@ export default function DealRoomPage() {
   const [loading, setLoading] = useState(true);
   const [integrityOk, setIntegrityOk] = useState<boolean>(false);
   const [justSealed, setJustSealed] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
 
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedHash, setCopiedHash] = useState(false);
   const [dealUrl, setDealUrl] = useState("");
 
-  // Counterparty execution form
+  // Counterparty confirmation form
   const [otpSentCode, setOtpSentCode] = useState<string | null>(null);
   const [otpInput, setOtpInput] = useState("");
   const [otpVerified, setOtpVerified] = useState(false);
@@ -58,7 +60,7 @@ export default function DealRoomPage() {
   const [signError, setSignError] = useState<string | null>(null);
   const [sealing, setSealing] = useState(false);
 
-  // Decline form
+  // Revision note form
   const [showDecline, setShowDecline] = useState(false);
   const [declineReason, setDeclineReason] = useState("");
 
@@ -68,26 +70,26 @@ export default function DealRoomPage() {
   const [payRef, setPayRef] = useState("");
   const [payNote, setPayNote] = useState("");
 
-  const loadDeal = useCallback(async () => {
-    setLoading(true);
-    const loaded = await getDealByCode(code);
-    setDeal(loaded);
-    if (loaded) {
-      setSignName((prev) => prev || loaded.counterpartyName);
-      const check = await verifyDealIntegrity(loaded);
-      setIntegrityOk(loaded.sealHash ? check.sealValid : check.draftValid);
-    }
-    setLoading(false);
-  }, [code]);
-
   useEffect(() => {
-    loadDeal();
-  }, [loadDeal]);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      setDealUrl(`${window.location.origin}/deal/${code}`);
-    }
+    let active = true;
+    (async () => {
+      const loaded = await getDealByCode(code);
+      if (!active) return;
+      if (typeof window !== "undefined") {
+        setDealUrl(`${window.location.origin}/deal/${code}`);
+      }
+      setDeal(loaded);
+      if (loaded) {
+        setSignName((prev) => prev || loaded.counterpartyName);
+        const check = await verifyDealIntegrity(loaded);
+        if (!active) return;
+        setIntegrityOk(loaded.sealHash ? check.sealValid : check.draftValid);
+      }
+      setLoading(false);
+    })();
+    return () => {
+      active = false;
+    };
   }, [code]);
 
   const copyShareLink = async () => {
@@ -95,7 +97,18 @@ export default function DealRoomPage() {
     try {
       await navigator.clipboard.writeText(dealUrl);
       setCopiedLink(true);
+      setToast("Agreement link copied to clipboard.");
       setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // ignore
+    }
+  };
+
+  const copyDealCode = async () => {
+    if (!deal) return;
+    try {
+      await navigator.clipboard.writeText(deal.code);
+      setToast(`Copied ${deal.code}.`);
     } catch {
       // ignore
     }
@@ -107,6 +120,7 @@ export default function DealRoomPage() {
     try {
       await navigator.clipboard.writeText(hash);
       setCopiedHash(true);
+      setToast("SHA-256 fingerprint copied.");
       setTimeout(() => setCopiedHash(false), 2000);
     } catch {
       // ignore
@@ -119,6 +133,7 @@ export default function DealRoomPage() {
     setOtpVerified(false);
     setOtpInput("");
     setSignError(null);
+    setToast("6-digit verification code issued.");
   };
 
   const handleVerifyOtp = () => {
@@ -126,6 +141,7 @@ export default function DealRoomPage() {
     if (otpInput.trim() === otpSentCode) {
       setOtpVerified(true);
       setSignError(null);
+      setToast("Phone identity verified.");
     } else {
       setSignError("Confirmation code did not match. Re-check the 6 digits.");
     }
@@ -162,6 +178,7 @@ export default function DealRoomPage() {
       const check = await verifyDealIntegrity(updated);
       setIntegrityOk(check.sealValid);
       setJustSealed(true);
+      setToast("Agreement confirmed and sealed in SHA-256.");
     }
     setSealing(false);
   };
@@ -177,6 +194,7 @@ export default function DealRoomPage() {
     if (updated) {
       setDeal(updated);
       setShowDecline(false);
+      setToast("Change request added to record history.");
     }
   };
 
@@ -193,6 +211,7 @@ export default function DealRoomPage() {
       setActivePayMilestoneId(null);
       setPayRef("");
       setPayNote("");
+      setToast("Payment logged — awaiting receipt confirmation.");
     }
   };
 
@@ -205,13 +224,22 @@ export default function DealRoomPage() {
     );
     if (updated) {
       setDeal(updated);
+      setToast(
+        updated.status === "fulfilled"
+          ? "All milestones confirmed — agreement settled."
+          : "Receipt confirmed."
+      );
     }
   };
 
   if (loading) {
     return (
-      <div className="container" style={{ padding: "56px 28px", color: "var(--ink-muted)" }}>
-        Loading deed {code}...
+      <div className="container" style={{ padding: "40px 28px" }}>
+        <div className="skeleton-bar" style={{ width: "200px", height: "20px", marginBottom: "24px" }} />
+        <div className={styles.roomGrid}>
+          <div className="skeleton-bar" style={{ width: "100%", height: "420px" }} />
+          <div className="skeleton-bar" style={{ width: "100%", height: "340px" }} />
+        </div>
       </div>
     );
   }
@@ -222,17 +250,17 @@ export default function DealRoomPage() {
         <div className={styles.notFound}>
           <span className="meta-label">Record not found</span>
           <h1 style={{ fontSize: "1.4rem", fontWeight: 600 }}>
-            No deed matched {code}
+            No agreement matched {code}
           </h1>
           <p style={{ fontSize: "0.88rem", color: "var(--ink-secondary)" }}>
-            Verify the Deal Code or return to the agreement ledger.
+            Check the Deal Code or return to your deals list.
           </p>
           <div style={{ display: "flex", gap: "8px", marginTop: "6px" }}>
             <Link href="/deals" className="btn btn-ink btn-sm">
-              Open ledger
+              My deals
             </Link>
             <Link href="/create" className="btn btn-secondary btn-sm">
-              New agreement
+              Write an agreement
             </Link>
           </div>
         </div>
@@ -248,6 +276,12 @@ export default function DealRoomPage() {
   const progressPercent =
     totalMilestones > 0 ? Math.round((confirmedCount / totalMilestones) * 100) : 0;
 
+  const readySteps = [
+    { label: "Phone verified", done: otpVerified },
+    { label: "Full name", done: signName.trim().length > 0 },
+    { label: "Terms agreed", done: acceptedTerms },
+  ];
+
   const whatsappUrl = buildWhatsAppShareUrl(
     deal,
     dealUrl || `https://handshake.app/deal/${deal.code}`
@@ -255,6 +289,8 @@ export default function DealRoomPage() {
 
   return (
     <div className={`container ${styles.page}`}>
+      <Toast message={toast} onDismiss={() => setToast(null)} />
+
       {/* Breadcrumb & Utility Bar */}
       <div className={`${styles.topBar} no-print`}>
         <div className={styles.breadcrumb}>
@@ -262,7 +298,16 @@ export default function DealRoomPage() {
             My Deals
           </Link>
           <span>/</span>
-          <span className={styles.crumbCode}>{deal.code}</span>
+          <button
+            type="button"
+            onClick={copyDealCode}
+            title="Copy Deal Code"
+            className={styles.crumbCode}
+            style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}
+          >
+            {deal.code}
+            <Copy size={12} style={{ opacity: 0.55 }} />
+          </button>
         </div>
 
         <div className={styles.topActions}>
@@ -302,11 +347,11 @@ export default function DealRoomPage() {
         <div className={`${styles.createdBanner} no-print`}>
           <div>
             <div className={styles.createdTitle}>
-              Draft {deal.code} locked and ready to share
+              Draft {deal.code} is saved and ready to share
             </div>
             <div className={styles.createdSub}>
-              Send the link to {deal.counterpartyName} on WhatsApp, or execute
-              the counterparty confirmation directly on the right.
+              Send this link to {deal.counterpartyName} on WhatsApp, or try
+              confirming and sealing it on the right.
             </div>
           </div>
           <a
@@ -321,7 +366,7 @@ export default function DealRoomPage() {
       )}
 
       <div className={styles.roomGrid}>
-        {/* Primary Column: Covenant Sheet + Ruled Settlement Schedule */}
+        {/* Primary Column */}
         <div className={styles.primaryCol}>
           <DeedCard
             deal={deal}
@@ -330,10 +375,51 @@ export default function DealRoomPage() {
             showFullHash
           />
 
+          {/* Archival Print-Only Milestone Summary & Verification Note */}
+          <div
+            className="print-only"
+            style={{
+              marginTop: "20px",
+              paddingTop: "14px",
+              borderTop: "1px solid #000000",
+              fontSize: "12px",
+            }}
+          >
+            {deal.milestones.length > 0 && (
+              <div style={{ marginBottom: "14px" }}>
+                <div style={{ fontWeight: 700, marginBottom: "6px", textTransform: "uppercase" }}>
+                  Payment &amp; Delivery Milestones
+                </div>
+                {deal.milestones.map((ms) => (
+                  <div
+                    key={ms.id}
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      padding: "4px 0",
+                      borderBottom: "1px solid #dddddd",
+                    }}
+                  >
+                    <span>
+                      {ms.title} (Due {formatDisplayDate(ms.dueDate)})
+                      {ms.paymentRef ? ` · ${ms.paymentMethod} ${ms.paymentRef}` : ""}
+                    </span>
+                    <span className="font-mono">
+                      {formatMoney(ms.amount, deal.currency)} · {ms.status.toUpperCase()}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="font-mono" style={{ fontSize: "11px" }}>
+              Verify authenticity at /verify using Deal Code {deal.code}
+            </div>
+          </div>
+
           {deal.milestones.length > 0 && (
             <section className={`${styles.panel} no-print`}>
               <div className={styles.panelHead}>
-                <h2 className={styles.panelTitle}>Settlement schedule</h2>
+                <h2 className={styles.panelTitle}>Payment &amp; delivery milestones</h2>
                 <span className="meta-label">
                   {confirmedCount}/{totalMilestones} confirmed
                 </span>
@@ -381,7 +467,7 @@ export default function DealRoomPage() {
                             {isConfirmed
                               ? `CONFIRMED ${formatTimestamp(ms.confirmedAt).toUpperCase()}`
                               : isReported
-                                ? "PAYMENT LOGGED — AWAITING CONFIRMATION"
+                                ? "PAYMENT LOGGED — WAITING ON CONFIRMATION"
                                 : "PENDING"}
                           </div>
                         </div>
@@ -437,7 +523,7 @@ export default function DealRoomPage() {
 
                       {deal.status === "awaiting_counterparty" && (
                         <span className="field-hint">
-                          Available once both parties seal the deed.
+                          Available once both people confirm and seal the agreement.
                         </span>
                       )}
 
@@ -487,7 +573,7 @@ export default function DealRoomPage() {
                               className="btn btn-ink btn-sm"
                               onClick={() => handleReportPayment(ms.id)}
                             >
-                              Save payment log
+                              Save payment
                             </button>
                             <button
                               type="button"
@@ -507,7 +593,7 @@ export default function DealRoomPage() {
           )}
         </div>
 
-        {/* Right Column: Counterparty Execution / Cryptographic Seal + Audit Log */}
+        {/* Right Column */}
         <aside className={`${styles.sideCol} no-print`}>
           {deal.status === "awaiting_counterparty" && (
             <section
@@ -515,14 +601,14 @@ export default function DealRoomPage() {
               aria-label="Counterparty Confirmation"
             >
               <div className={styles.panelHead}>
-                <h2 className={styles.panelTitle}>Counterparty execution</h2>
-                <span className="meta-label">Party B</span>
+                <h2 className={styles.panelTitle}>Confirm &amp; seal</h2>
+                <span className="meta-label">{deal.counterpartyRole}</span>
               </div>
 
               <form onSubmit={handleSealSubmit} className={styles.panelBody}>
                 <p style={{ fontSize: "0.84rem", color: "var(--ink-secondary)", lineHeight: 1.55 }}>
-                  Confirming locks these terms with a SHA-256 fingerprint for{" "}
-                  <strong>{deal.creatorName}</strong> and{" "}
+                  Confirming locks these terms with a permanent SHA-256 record
+                  for <strong>{deal.creatorName}</strong> and{" "}
                   <strong>{deal.counterpartyName}</strong>.
                 </p>
 
@@ -547,7 +633,7 @@ export default function DealRoomPage() {
                         <div className={styles.otpNotice}>
                           Issued code:{" "}
                           <strong className="font-mono">{otpSentCode}</strong>{" "}
-                          (demo preview; production sends via SMS/WhatsApp OTP).
+                          (preview mode; live deployment sends via SMS/WhatsApp).
                         </div>
                         <div className={styles.otpRow}>
                           <input
@@ -572,14 +658,14 @@ export default function DealRoomPage() {
                       </>
                     )
                   ) : (
-                    <span className={styles.otpOk}>PHONE IDENTITY VERIFIED</span>
+                    <span className={styles.otpOk}>PHONE VERIFIED</span>
                   )}
                 </div>
 
                 {/* 02 Full Name */}
                 <div className="field-group">
                   <label htmlFor="sign-full-name" className="field-label">
-                    02 · Full name
+                    02 · Type your full name
                   </label>
                   <input
                     id="sign-full-name"
@@ -609,10 +695,35 @@ export default function DealRoomPage() {
                     onChange={(e) => setAcceptedTerms(e.target.checked)}
                   />
                   <span>
-                    I have reviewed the amount, dates, and conditions and agree
-                    to seal this Handshake record.
+                    I have read the amount, dates, and conditions and agree to
+                    seal this record.
                   </span>
                 </label>
+
+                {/* Readiness Checklist Strip */}
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: "12px",
+                    paddingTop: "4px",
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "0.7rem",
+                    color: "var(--ink-muted)",
+                  }}
+                >
+                  {readySteps.map((s) => (
+                    <span
+                      key={s.label}
+                      style={{
+                        color: s.done ? "var(--seal)" : "var(--ink-muted)",
+                        fontWeight: s.done ? 600 : 400,
+                      }}
+                    >
+                      {s.done ? "✓" : "○"} {s.label}
+                    </span>
+                  ))}
+                </div>
 
                 {signError && <div className={styles.errorBox}>{signError}</div>}
 
@@ -623,7 +734,7 @@ export default function DealRoomPage() {
                   disabled={sealing}
                   style={{ width: "100%" }}
                 >
-                  {sealing ? "Sealing..." : "Seal agreement"}
+                  {sealing ? "Sealing..." : "Confirm & seal agreement"}
                 </button>
               </form>
 
@@ -634,7 +745,7 @@ export default function DealRoomPage() {
                     className="btn btn-ghost btn-sm"
                     onClick={() => setShowDecline(true)}
                   >
-                    Request revisions instead
+                    Ask for a change instead
                   </button>
                 ) : (
                   <form
@@ -642,7 +753,7 @@ export default function DealRoomPage() {
                     style={{ display: "flex", flexDirection: "column", gap: "10px" }}
                   >
                     <label htmlFor="decline-reason" className="field-label">
-                      What should be revised before sealing?
+                      What should be changed before sealing?
                     </label>
                     <textarea
                       id="decline-reason"
@@ -655,7 +766,7 @@ export default function DealRoomPage() {
                     />
                     <div style={{ display: "flex", gap: "8px" }}>
                       <button type="submit" className="btn btn-danger-soft btn-sm">
-                        Submit revision note
+                        Send change request
                       </button>
                       <button
                         type="button"
@@ -674,15 +785,15 @@ export default function DealRoomPage() {
           {(deal.status === "sealed" || deal.status === "fulfilled") && (
             <section className={`${styles.panel} ${styles.panelSealTop}`}>
               <div className={styles.panelHead}>
-                <h2 className={styles.panelTitle}>Cryptographic seal</h2>
+                <h2 className={styles.panelTitle}>Sealed fingerprint</h2>
                 <span className="status-tag status-sealed">
                   <span className="status-dot" aria-hidden="true" />
-                  {integrityOk ? "Verified" : "Checking"}
+                  {integrityOk ? "Untampered" : "Checking"}
                 </span>
               </div>
               <div className={styles.panelBody}>
                 <div className={styles.hashBox}>
-                  <span className="meta-label">SHA-256 Sealed Fingerprint</span>
+                  <span className="meta-label">SHA-256</span>
                   <code className={styles.hashCode}>{deal.sealHash}</code>
                 </div>
                 <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
@@ -692,7 +803,7 @@ export default function DealRoomPage() {
                     onClick={copySealHash}
                   >
                     {copiedHash ? <Check size={13} /> : <Copy size={13} />}
-                    {copiedHash ? "Copied" : "Copy hash"}
+                    {copiedHash ? "Copied" : "Copy fingerprint"}
                   </button>
                   <Link
                     href={`/verify?q=${encodeURIComponent(deal.code)}`}
@@ -706,10 +817,10 @@ export default function DealRoomPage() {
             </section>
           )}
 
-          {/* Append-only Audit Log */}
+          {/* Append-only Record History */}
           <section className={styles.panel}>
             <div className={styles.panelHead}>
-              <h2 className={styles.panelTitle}>Audit trail</h2>
+              <h2 className={styles.panelTitle}>Record history</h2>
               <span className="meta-label">{deal.events.length} entries</span>
             </div>
             <ol className={styles.auditList}>

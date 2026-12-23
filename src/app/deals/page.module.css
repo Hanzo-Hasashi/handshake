@@ -191,10 +191,8 @@
   font-family: var(--font-serif);
   font-size: 1.02rem;
   font-weight: 500;
+  line-height: 1.32;
   color: var(--ink-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .dealParties {

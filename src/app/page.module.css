@@ -177,10 +177,12 @@
   font-size: 0.82rem;
   font-weight: 500;
   color: var(--ink-primary);
+  transition: color 130ms ease, transform 160ms var(--ease);
 }
 
 .indexRow:hover .indexAction {
   color: var(--seal);
+  transform: translateX(3px);
 }
 
 /* Band 3: Unified 3-Column Architectural Process Strip */

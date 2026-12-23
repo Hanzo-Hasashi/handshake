@@ -61,8 +61,8 @@ export function HeroDeedShowcase() {
       <div className={styles.bar}>
         <span className={styles.caption}>
           {sealed
-            ? "Confirmed by both sides · terms locked"
-            : "Sample agreement · try confirming as Chanda"}
+            ? "Confirmed by both sides · locked"
+            : "Sample · confirm as Chanda"}
         </span>
         <div className={styles.actions}>
           {!sealed ? (

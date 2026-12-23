@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Plus, RotateCcw, Search } from "lucide-react";
 import type { DealStatus, HandshakeDeal } from "@/types/handshake";
@@ -10,6 +10,7 @@ import {
   formatDisplayDate,
   formatMoney,
 } from "@/lib/templates";
+import { Toast } from "@/components/Toast";
 import styles from "./page.module.css";
 
 type FilterOption = "all" | DealStatus;
@@ -27,22 +28,43 @@ export default function DealsVaultPage() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<FilterOption>("all");
   const [query, setQuery] = useState("");
+  const [toast, setToast] = useState<string | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const storageMode = getStorageMode();
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    const items = await listDeals();
-    setDeals(items);
-    setLoading(false);
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const items = await listDeals();
+      if (!active) return;
+      setDeals(items);
+      setLoading(false);
+    })();
+    return () => {
+      active = false;
+    };
   }, []);
 
+  // Press "/" anywhere outside an input to focus search
   useEffect(() => {
-    load();
-  }, [load]);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.key === "/" &&
+        document.activeElement?.tagName !== "INPUT" &&
+        document.activeElement?.tagName !== "TEXTAREA"
+      ) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const handleReset = async () => {
     const fresh = await resetDemoDeals();
     setDeals(fresh);
+    setToast("Sample agreements restored.");
   };
 
   const filtered = useMemo(() => {
@@ -61,16 +83,19 @@ export default function DealsVaultPage() {
 
   const counts = useMemo(
     () => ({
-      total: deals.length,
-      awaiting: deals.filter((d) => d.status === "awaiting_counterparty").length,
+      all: deals.length,
+      awaiting_counterparty: deals.filter((d) => d.status === "awaiting_counterparty").length,
       sealed: deals.filter((d) => d.status === "sealed").length,
       fulfilled: deals.filter((d) => d.status === "fulfilled").length,
+      declined: deals.filter((d) => d.status === "declined").length,
     }),
     [deals]
   );
 
   return (
     <div className={`container ${styles.page}`}>
+      <Toast message={toast} onDismiss={() => setToast(null)} />
+
       <div className={styles.headerRow}>
         <div className={styles.titleGroup}>
           <h1 className={styles.title}>My deals</h1>
@@ -100,11 +125,13 @@ export default function DealsVaultPage() {
       {/* Inline Metric Strip */}
       <div className={styles.metricsStrip}>
         <div className={styles.metricItem}>
-          <span className={`${styles.metricNum} tabular`}>{counts.total}</span>
+          <span className={`${styles.metricNum} tabular`}>{counts.all}</span>
           <span className={styles.metricLabel}>Deals</span>
         </div>
         <div className={styles.metricItem}>
-          <span className={`${styles.metricNum} tabular`}>{counts.awaiting}</span>
+          <span className={`${styles.metricNum} tabular`}>
+            {counts.awaiting_counterparty}
+          </span>
           <span className={styles.metricLabel}>Waiting on signature</span>
         </div>
         <div className={styles.metricItem}>
@@ -120,28 +147,42 @@ export default function DealsVaultPage() {
       {/* Controls */}
       <div className={styles.controlsRow}>
         <div className={styles.filterBar} role="tablist" aria-label="Filter deals">
-          {FILTERS.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              role="tab"
-              aria-selected={filter === f.id}
-              className={`${styles.filterTab} ${
-                filter === f.id ? styles.filterTabActive : ""
-              }`}
-              onClick={() => setFilter(f.id)}
-            >
-              {f.label}
-            </button>
-          ))}
+          {FILTERS.map((f) => {
+            const count = counts[f.id];
+            return (
+              <button
+                key={f.id}
+                type="button"
+                role="tab"
+                aria-selected={filter === f.id}
+                className={`${styles.filterTab} ${
+                  filter === f.id ? styles.filterTabActive : ""
+                }`}
+                onClick={() => setFilter(f.id)}
+              >
+                {f.label}
+                <span
+                  className="font-mono"
+                  style={{
+                    marginLeft: "6px",
+                    fontSize: "0.72rem",
+                    opacity: filter === f.id ? 0.78 : 0.6,
+                  }}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         <div className={styles.searchWrap}>
           <Search size={14} className={styles.searchIcon} />
           <input
+            ref={searchInputRef}
             type="search"
             className={`field-input ${styles.searchInput}`}
-            placeholder="Filter by code, title, or name..."
+            placeholder="Filter by code, title, or name (press /)"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Search agreements"
@@ -151,26 +192,48 @@ export default function DealsVaultPage() {
 
       {/* Ruled Ledger Table */}
       {loading ? (
-        <div style={{ padding: "40px 0", color: "var(--ink-muted)" }}>
-          Loading ledger...
+        <div className={styles.ledgerTable} aria-busy="true">
+          {[0, 1, 2].map((n) => (
+            <div key={n} className={styles.ledgerRow}>
+              <div className="skeleton-bar" style={{ width: "110px" }} />
+              <div className="skeleton-bar" style={{ width: "78%" }} />
+              <div className="skeleton-bar" style={{ width: "86px" }} />
+              <div className="skeleton-bar" style={{ width: "92px" }} />
+              <div className="skeleton-bar" style={{ width: "74px", marginLeft: "auto" }} />
+            </div>
+          ))}
         </div>
       ) : filtered.length === 0 ? (
         <div className={styles.emptyState}>
           <p style={{ fontWeight: 500 }}>No matching agreements</p>
           <p style={{ fontSize: "0.84rem", color: "var(--ink-muted)" }}>
-            Clear your filter or draft a new agreement.
+            Clear your filter or write a new agreement.
           </p>
-          <Link href="/create" className="btn btn-ink btn-sm">
-            New agreement
-          </Link>
+          <div style={{ display: "flex", gap: "8px", marginTop: "4px" }}>
+            {(filter !== "all" || query) && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => {
+                  setFilter("all");
+                  setQuery("");
+                }}
+              >
+                Clear filters
+              </button>
+            )}
+            <Link href="/create" className="btn btn-ink btn-sm">
+              Write an agreement
+            </Link>
+          </div>
         </div>
       ) : (
         <div className={styles.ledgerTable}>
           <div className={styles.ledgerHead} aria-hidden="true">
-            <span>Deed no.</span>
-            <span>Agreement &amp; parties</span>
-            <span>Value</span>
-            <span>Settlement</span>
+            <span>Code</span>
+            <span>Agreement &amp; people</span>
+            <span>Amount</span>
+            <span>Progress</span>
             <span style={{ textAlign: "right" }}>Status</span>
           </div>
 
@@ -183,12 +246,12 @@ export default function DealsVaultPage() {
 
             const badge =
               deal.status === "fulfilled"
-                ? { label: "Fulfilled", cls: "status-fulfilled" }
+                ? { label: "Settled", cls: "status-fulfilled" }
                 : deal.status === "sealed"
                   ? { label: "Sealed", cls: "status-sealed" }
                   : deal.status === "declined"
                     ? { label: "Revisions", cls: "status-declined" }
-                    : { label: "Awaiting", cls: "status-awaiting" };
+                    : { label: "Waiting", cls: "status-awaiting" };
 
             return (
               <Link
@@ -206,7 +269,7 @@ export default function DealsVaultPage() {
                 <div className={styles.titleCell}>
                   <span className={styles.dealTitle}>{deal.title}</span>
                   <span className={styles.dealParties}>
-                    {deal.creatorName} / {deal.counterpartyName}
+                    {deal.creatorName} &amp; {deal.counterpartyName}
                   </span>
                 </div>
 

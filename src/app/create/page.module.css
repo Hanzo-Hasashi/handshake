@@ -7,8 +7,8 @@
   align-items: baseline;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 24px;
+  gap: 12px;
+  margin-bottom: 22px;
 }
 
 .pageTitle {
@@ -32,7 +32,7 @@
   overflow-y: hidden;
   scrollbar-width: none;
   border-bottom: 1px solid var(--rule-medium);
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 
 .templateBar::-webkit-scrollbar {
@@ -60,6 +60,35 @@
   border-bottom-color: var(--ink-primary);
 }
 
+/* Mobile Write / Preview Switcher */
+.mobileModeSwitch {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--rule-medium);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.mobileModeBtn {
+  padding: 9px 12px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  text-align: center;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.mobileModeBtn + .mobileModeBtn {
+  border-left: 1px solid var(--rule-hairline);
+}
+
+.mobileModeBtnActive {
+  background-color: var(--ink-primary);
+  color: var(--ink-inverse);
+}
+
 /* Split Layout */
 .composerGrid {
   display: grid;
@@ -68,7 +97,7 @@
   align-items: start;
 }
 
-/* Unified White Form Sheet (replaces stacked cards) */
+/* Unified White Form Sheet */
 .formSheet {
   background-color: var(--bg-surface);
   border: 1px solid var(--rule-medium);
@@ -162,14 +191,14 @@
 
 .removeBtn {
   width: 34px;
-  height: 36px;
+  height: 38px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--rule-hairline);
   color: var(--ink-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: color 120ms ease, border-color 120ms ease;
+  transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
 }
 
 .removeBtn:hover {
@@ -197,10 +226,16 @@
   font-weight: 600;
 }
 
+.sumTextWarn {
+  color: var(--pending);
+  font-weight: 500;
+}
+
 .uploadRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 14px;
   padding: 12px 14px;
   border: 1px dashed var(--rule-medium);
@@ -267,12 +302,20 @@
 }
 
 @media (max-width: 980px) {
+  .mobileModeSwitch {
+    display: grid;
+  }
+
   .composerGrid {
     grid-template-columns: 1fr;
   }
 
   .previewCol {
     position: static;
+  }
+
+  .hideOnMobile {
+    display: none;
   }
 }
 
@@ -293,7 +336,18 @@
   }
 
   .milestoneRow {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1fr 34px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule-hairline);
+  }
+
+  .milestoneRow:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .milestoneTitleInput {
+    grid-column: 1 / -1;
   }
 
   .submitFooter {
