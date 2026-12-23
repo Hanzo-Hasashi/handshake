@@ -9,8 +9,8 @@ import styles from "./SiteHeader.module.css";
 
 const NAV_ITEMS = [
   { href: "/#templates", label: "Templates" },
-  { href: "/deal/HSK-8F4A-29C1", label: "Live Room" },
-  { href: "/deals", label: "Ledger" },
+  { href: "/deal/HSK-8F4A-29C1", label: "Sample Deal" },
+  { href: "/deals", label: "My Deals" },
   { href: "/verify", label: "Verify" },
 ];
 
@@ -23,7 +23,7 @@ export function SiteHeader() {
       <div className={`container ${styles.inner}`}>
         <div className={styles.left}>
           <Link href="/" className={styles.brand} aria-label="Handshake Home">
-            <BrandMark size={20} />
+            <BrandMark size={24} />
             <span className={styles.brandName}>Handshake</span>
           </Link>
 
@@ -52,7 +52,7 @@ export function SiteHeader() {
             id="nav-create-handshake"
             className={`btn btn-ink btn-sm ${styles.desktopCta}`}
           >
-            New agreement
+            Write an agreement
           </Link>
 
           <button
@@ -84,7 +84,7 @@ export function SiteHeader() {
             className={`btn btn-ink ${styles.mobileCta}`}
             onClick={() => setOpen(false)}
           >
-            New agreement
+            Write an agreement
           </Link>
         </div>
       )}

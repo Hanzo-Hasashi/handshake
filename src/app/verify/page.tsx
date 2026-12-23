@@ -59,10 +59,11 @@ function VerifyInner() {
   return (
     <div className={`container ${styles.page}`}>
       <div className={styles.header}>
-        <h1 className={styles.title}>Verify a deed</h1>
+        <h1 className={styles.title}>Verify an agreement</h1>
         <p className={styles.lead}>
-          Enter a Deal Code or SHA-256 fingerprint to recompute the canonical
-          digest client-side and confirm the record has not been altered.
+          Enter a Deal Code or SHA-256 fingerprint to confirm that an agreement
+          is genuine and that not a single Kwacha or word was altered after
+          sealing.
         </p>
       </div>
 

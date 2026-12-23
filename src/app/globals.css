@@ -1,57 +1,57 @@
 :root {
-  /* Architectural Archival Palette — 92% neutral stone, white & carbon ink */
-  --bg-canvas: #f4f2ec;
-  --bg-surface: #ffffff;
-  --bg-tinted: #ebe8e0;
-  --bg-hover: #eeebe3;
+  /* Matte Archival Stationery Palette — Zero Neon, Calm Pigment Depth */
+  --bg-canvas: #f5f2eb;
+  --bg-surface: #fffdf9;
+  --bg-tinted: #ebe7dd;
+  --bg-hover: #efece3;
 
-  /* Carbon Ink Hierarchy */
-  --ink-primary: #111110;
-  --ink-secondary: #46443f;
-  --ink-muted: #76736c;
-  --ink-faint: #9e9a91;
-  --ink-inverse: #ffffff;
+  /* Warm Carbon Ink */
+  --ink-primary: #171614;
+  --ink-secondary: #4a4741;
+  --ink-muted: #78746c;
+  --ink-faint: #9f9a90;
+  --ink-inverse: #fffdf9;
 
-  /* Precision 1px Rules */
-  --rule-hairline: #e2dfd7;
-  --rule-medium: #ccc8be;
-  --rule-strong: #111110;
+  /* Architectural Rules */
+  --rule-hairline: #e3dfd5;
+  --rule-medium: #cdc8bc;
+  --rule-strong: #171614;
 
-  /* Semantic Registry Inks — reserved strictly for real state */
-  --seal: #114b32;
-  --seal-hover: #0c3825;
-  --seal-bg: #edf5f1;
-  --seal-rule: #b8d6c7;
+  /* Matte Natural Pigments — Cypress, Umber, Clay */
+  --seal: #2b4c3f;
+  --seal-hover: #203a30;
+  --seal-bg: #eef3f0;
+  --seal-rule: #c2d1ca;
 
-  --pending: #854d0e;
-  --pending-bg: #faf4e6;
-  --pending-rule: #e6d3a7;
+  --pending: #7d5927;
+  --pending-bg: #f8f2e6;
+  --pending-rule: #dfd0b3;
 
-  --alert: #9b2226;
-  --alert-bg: #fdf1f1;
-  --alert-rule: #e8bcbc;
+  --alert: #8c3b34;
+  --alert-bg: #f9efee;
+  --alert-rule: #e0c1be;
 
-  --whatsapp: #127a44;
-  --whatsapp-hover: #0d6135;
+  --whatsapp: #255d42;
+  --whatsapp-hover: #1c4934;
 
   /* IBM Plex Unified Superfamily */
   --font-sans: var(--font-plex-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-serif: var(--font-plex-serif), Georgia, "Times New Roman", serif;
   --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Subtle Physical Elevation (no heavy drop shadows) */
+  /* Quiet Paper Elevation */
   --shadow-sheet:
-    0 1px 2px rgba(17, 17, 16, 0.05),
-    0 8px 24px -12px rgba(17, 17, 16, 0.09);
-  --shadow-control: 0 1px 1px rgba(17, 17, 16, 0.04);
+    0 1px 2px rgba(23, 22, 20, 0.045),
+    0 10px 26px -16px rgba(23, 22, 20, 0.11);
+  --shadow-control: 0 1px 1px rgba(23, 22, 20, 0.04);
 
-  /* Engineered Geometry */
+  /* Crisp Geometry */
   --radius-xs: 2px;
   --radius-sm: 4px;
   --radius-md: 6px;
 
-  --container-max: 1180px;
-  --header-height: 58px;
+  --container-max: 1160px;
+  --header-height: 60px;
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -75,7 +75,7 @@ html {
 body {
   font-family: var(--font-sans);
   font-size: 15px;
-  line-height: 1.55;
+  line-height: 1.58;
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
   min-height: 100vh;
@@ -117,7 +117,6 @@ button {
   outline-offset: 2px;
 }
 
-/* Container */
 .container {
   width: 100%;
   max-width: var(--container-max);
@@ -131,7 +130,6 @@ button {
   }
 }
 
-/* Typographic Helpers */
 .font-serif {
   font-family: var(--font-serif);
 }
@@ -147,20 +145,20 @@ button {
 
 .meta-label {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.69rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-muted);
 }
 
-/* Precision Buttons — Carbon Ink Primary, Seal Reserved for Sealing */
+/* Buttons — Tactile, Matte, Authoritative */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  padding: 10px 16px;
+  padding: 10px 17px;
   border-radius: var(--radius-sm);
   font-size: 0.875rem;
   font-weight: 500;
@@ -185,7 +183,7 @@ button {
 }
 
 .btn-lg {
-  padding: 12px 20px;
+  padding: 12px 21px;
   font-size: 0.925rem;
 }
 
@@ -196,8 +194,8 @@ button {
 }
 
 .btn-ink:hover:not(:disabled) {
-  background-color: #292825;
-  border-color: #292825;
+  background-color: #2d2b28;
+  border-color: #2d2b28;
 }
 
 .btn-primary {
@@ -235,7 +233,7 @@ button {
 
 .btn-whatsapp {
   background-color: var(--whatsapp);
-  color: #ffffff;
+  color: #fffdf9;
   border-color: var(--whatsapp);
 }
 
@@ -251,10 +249,10 @@ button {
 }
 
 .btn-danger-soft:hover:not(:disabled) {
-  background-color: #f9e2e2;
+  background-color: #f3e0de;
 }
 
-/* Precision Form Inputs */
+/* Form Controls */
 .field-group {
   display: flex;
   flex-direction: column;
@@ -303,7 +301,7 @@ button {
 .field-select:focus {
   outline: none;
   border-color: var(--ink-primary);
-  box-shadow: 0 0 0 2px rgba(17, 17, 16, 0.08);
+  box-shadow: 0 0 0 2px rgba(23, 22, 20, 0.08);
 }
 
 .field-textarea {
@@ -311,7 +309,7 @@ button {
   min-height: 86px;
 }
 
-/* Understated Registry Status Indicators */
+/* Quiet Matte Status Tags */
 .status-tag {
   display: inline-flex;
   align-items: center;
@@ -319,17 +317,17 @@ button {
   padding: 3px 8px;
   border-radius: var(--radius-xs);
   font-family: var(--font-mono);
-  font-size: 0.69rem;
+  font-size: 0.68rem;
   font-weight: 500;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   border: 1px solid transparent;
   line-height: 1.3;
 }
 
 .status-dot {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -358,7 +356,7 @@ button {
   border-color: var(--ink-primary);
 }
 .status-fulfilled .status-dot {
-  background-color: #7ee2b0;
+  background-color: #a9c1b5;
 }
 
 .status-declined {
@@ -370,11 +368,10 @@ button {
   background-color: var(--alert);
 }
 
-/* Restraint Motion */
 @keyframes sealStamp {
   0% {
     opacity: 0;
-    transform: scale(1.18);
+    transform: scale(1.12);
   }
   100% {
     opacity: 1;
@@ -383,7 +380,7 @@ button {
 }
 
 .animate-seal {
-  animation: sealStamp 260ms var(--ease) both;
+  animation: sealStamp 240ms var(--ease) both;
 }
 
 .sr-only {
@@ -398,7 +395,6 @@ button {
   border: 0;
 }
 
-/* Archival Print Stylesheet */
 @media print {
   body {
     background: #ffffff !important;

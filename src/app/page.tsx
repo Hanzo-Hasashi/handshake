@@ -13,13 +13,14 @@ export default function HomePage() {
         <div className={`container ${styles.heroGrid}`}>
           <div className={styles.heroCopy}>
             <h1 className={styles.heroTitle}>
-              Put the agreement in writing before money changes hands.
+              Keep the friendship. Put the terms in writing.
             </h1>
             <p className={styles.heroLead}>
-              Most personal loans, carpenter deposits, and freelance deals live
-              in WhatsApp threads until two memories disagree. Draft clear terms
-              in thirty seconds, send one link, and lock both signatures with a
-              verifiable SHA-256 record.
+              Lending a friend K4,500, paying a carpenter for Mukwa timber, or
+              splitting a side project—most promises stay buried in WhatsApp
+              until memories drift. Write the terms clearly in thirty seconds,
+              share one link, and seal a record neither person can quietly
+              alter.
             </p>
 
             <div className={styles.heroActions}>
@@ -28,7 +29,7 @@ export default function HomePage() {
                 id="hero-create-cta"
                 className="btn btn-ink btn-lg"
               >
-                Draft an agreement
+                Write an agreement
                 <ArrowRight size={15} />
               </Link>
               <Link
@@ -36,26 +37,26 @@ export default function HomePage() {
                 id="hero-demo-cta"
                 className="btn btn-secondary btn-lg"
               >
-                Open live room
+                Inspect a live deal
               </Link>
             </div>
 
             <div className={styles.specStrip}>
               <div className={styles.specItem}>
                 <span className={styles.specKey}>Currencies</span>
-                <span className={styles.specVal}>ZMW, USD, KES, NGN, ZAR, GHS</span>
+                <span className={styles.specVal}>ZMW, USD, KES, NGN, ZAR &amp; more</span>
               </div>
               <div className={styles.specItem}>
-                <span className={styles.specKey}>Integrity</span>
-                <span className={styles.specVal}>Client-verifiable SHA-256 seal</span>
+                <span className={styles.specKey}>Shared via</span>
+                <span className={styles.specVal}>One WhatsApp link · no app needed</span>
               </div>
               <div className={styles.specItem}>
-                <span className={styles.specKey}>Delivery</span>
-                <span className={styles.specVal}>Single link over WhatsApp · no app</span>
+                <span className={styles.specKey}>Tamper proof</span>
+                <span className={styles.specVal}>Verified with SHA-256 hashing</span>
               </div>
               <div className={styles.specItem}>
-                <span className={styles.specKey}>Custody</span>
-                <span className={styles.specVal}>Zero funds held · pure record</span>
+                <span className={styles.specKey}>Your money</span>
+                <span className={styles.specVal}>You pay directly · we hold zero funds</span>
               </div>
             </div>
           </div>
@@ -64,16 +65,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Agreement Directory (Ruled Ledger Table) */}
+      {/* Agreement Directory */}
       <section id="templates" className={styles.band}>
         <div className="container">
           <div className={styles.bandHead}>
             <h2 className={styles.bandTitle}>
-              Six everyday agreements, ready to draft.
+              Start with a promise people make every week.
             </h2>
             <p className={styles.bandNote}>
-              Each template starts with plain-language conditions and realistic
-              payment milestones. Select any row to open the composer pre-filled.
+              Every template is written in plain language—no legal intimidation.
+              Choose one to pre-fill roles, ground rules, and payment dates.
             </p>
           </div>
 
@@ -81,9 +82,9 @@ export default function HomePage() {
             <div className={styles.indexHeader} aria-hidden="true">
               <span>No.</span>
               <span>Agreement</span>
-              <span>Parties</span>
-              <span>Typical use</span>
-              <span style={{ textAlign: "right" }}>Action</span>
+              <span>Between</span>
+              <span>When to use it</span>
+              <span style={{ textAlign: "right" }}>Start</span>
             </div>
 
             {DEAL_TEMPLATES.map((tpl, idx) => (
@@ -97,11 +98,11 @@ export default function HomePage() {
                 </span>
                 <span className={styles.indexName}>{tpl.name}</span>
                 <span className={styles.indexParties}>
-                  {tpl.creatorRole} / {tpl.counterpartyRole}
+                  {tpl.creatorRole} &amp; {tpl.counterpartyRole}
                 </span>
                 <span className={styles.indexDesc}>{tpl.tagline}</span>
                 <span className={styles.indexAction}>
-                  Draft
+                  Start
                   <ArrowRight size={13} />
                 </span>
               </Link>
@@ -115,59 +116,60 @@ export default function HomePage() {
         <div className="container">
           <div className={styles.bandHead}>
             <h2 className={styles.bandTitle}>
-              From verbal promise to settled ledger.
+              Three quiet steps from handshake to settled.
             </h2>
             <p className={styles.bandNote}>
-              Designed around how people actually transact in Lusaka, Kitwe,
-              Nairobi, and Lagos—without forcing either party into legal jargon.
+              Built around how trust and money actually move across Lusaka,
+              Kitwe, Nairobi, and Lagos—on WhatsApp, Mobile Money, and word of
+              mouth.
             </p>
           </div>
 
           <div className={styles.processStrip}>
             <div className={styles.processCol}>
               <div className={styles.processTop}>
-                <span className={styles.processStepNo}>01 / DRAFT</span>
-                <h3 className={styles.processTitle}>Write plain terms</h3>
+                <span className={styles.processStepNo}>01 / WRITE IT DOWN</span>
+                <h3 className={styles.processTitle}>State the terms plainly</h3>
                 <p className={styles.processText}>
-                  Set the amount, target date, ground rules, and installment
-                  schedule. Handshake computes an immediate SHA-256 digest of
-                  the canonical payload.
+                  Put the amount, target date, ground rules, and installments on
+                  one clean page. Handshake generates an immediate SHA-256
+                  fingerprint of the draft.
                 </p>
               </div>
               <div className={styles.processSpecimen}>
-                DEED HSK-8F4A-29C1
+                AGREEMENT HSK-8F4A-29C1
                 <br />
-                VALUE ZMW 6,500 · 2 MILESTONES
+                ZMW 6,500 · 2 INSTALLMENTS
               </div>
             </div>
 
             <div className={styles.processCol}>
               <div className={styles.processTop}>
-                <span className={styles.processStepNo}>02 / COUNTER-SIGN</span>
-                <h3 className={styles.processTitle}>Confirm via WhatsApp link</h3>
+                <span className={styles.processStepNo}>02 / CONFIRM TOGETHER</span>
+                <h3 className={styles.processTitle}>Seal over WhatsApp</h3>
                 <p className={styles.processText}>
-                  Party B opens the link on their phone, verifies via 6-digit
-                  code, signs or attaches a brief voice affirmation, and locks
-                  the mutual seal.
+                  The other person opens the link on their phone, confirms via a
+                  6-digit code, signs or records a short voice note, and locks
+                  the agreement for both sides.
                 </p>
               </div>
               <div className={styles.processSpecimen}>
-                OTP VERIFIED · SIGNATURE ATTACHED
+                PHONE VERIFIED · SIGNATURE SAVED
                 <br />
                 <span className={styles.specimenAccent}>
-                  STATUS SEALED · SHA-256 LOCKED
+                  SEALED · SHA-256 LOCKED
                 </span>
               </div>
             </div>
 
             <div className={styles.processCol}>
               <div className={styles.processTop}>
-                <span className={styles.processStepNo}>03 / SETTLE</span>
-                <h3 className={styles.processTitle}>Log Mobile Money refs</h3>
+                <span className={styles.processStepNo}>03 / TICK OFF PAYMENTS</span>
+                <h3 className={styles.processTitle}>Keep every Mobile Money ref</h3>
                 <p className={styles.processText}>
-                  Record MTN MoMo, Airtel Money, Zamtel, or bank transfer codes
-                  per milestone. Both sides confirm receipt until the deed closes
-                  as Fulfilled.
+                  Log MTN MoMo, Airtel Money, Zamtel, or bank transfer codes as
+                  each installment clears. Both people confirm receipt until the
+                  balance reaches zero.
                 </p>
               </div>
               <div className={styles.processSpecimen}>
@@ -182,7 +184,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Integrity Plate & Technical Specification */}
+      {/* Integrity Plate */}
       <section id="architecture" className={styles.bandLast}>
         <div className="container">
           <div className={styles.plateGrid}>
@@ -196,15 +198,14 @@ export default function HomePage() {
                 />
               </div>
               <figcaption className={styles.plateCaption}>
-                FIG. 01 — Immutable covenant architecture. Sealed records are
-                protected by Postgres update triggers and client-side SHA-256
-                verification.
+                Permanent record design. Once both sides confirm, database rules
+                and SHA-256 fingerprints prevent silent edits.
               </figcaption>
             </figure>
 
             <div>
               <h2 className={styles.bandTitle} style={{ marginBottom: "22px" }}>
-                Built like a registry, not a chat thread.
+                Clear enough for family. Solid enough for business.
               </h2>
 
               <div className={styles.specList}>
@@ -212,12 +213,12 @@ export default function HomePage() {
                   <span className={styles.specNum}>01</span>
                   <div>
                     <h3 className={styles.specRowTitle}>
-                      Independent SHA-256 verification
+                      Any edit breaks the seal
                     </h3>
                     <p className={styles.specRowDesc}>
-                      Anyone with a Deal Code or printed PDF can recompute the
-                      canonical digest in the public verifier to confirm not a
-                      single figure or clause was altered after sealing.
+                      Anyone with the Deal Code or printed PDF can recompute its
+                      SHA-256 fingerprint in seconds to prove not a single
+                      Kwacha or sentence was changed after confirmation.
                     </p>
                   </div>
                 </div>
@@ -226,12 +227,12 @@ export default function HomePage() {
                   <span className={styles.specNum}>02</span>
                   <div>
                     <h3 className={styles.specRowTitle}>
-                      Database-enforced term immutability
+                      Locked at the database level
                     </h3>
                     <p className={styles.specRowDesc}>
-                      In Supabase Postgres, row-level triggers reject any update
-                      to sealed amounts, parties, or conditions, while the audit
-                      trail remains strictly append-only.
+                      Once sealed in Supabase Postgres, database triggers reject
+                      updates to amounts, names, or conditions, while the event
+                      history remains strictly append-only.
                     </p>
                   </div>
                 </div>
@@ -240,12 +241,12 @@ export default function HomePage() {
                   <span className={styles.specNum}>03</span>
                   <div>
                     <h3 className={styles.specRowTitle}>
-                      Handwritten signature &amp; spoken proof
+                      Handwritten &amp; spoken confirmation
                     </h3>
                     <p className={styles.specRowDesc}>
-                      Counterparties can draw a signature on touchscreens and
-                      optionally record a 5–10 second voice affirmation right in
-                      the browser—no external apps required.
+                      Sign with a finger on any phone screen and optionally
+                      attach a 5-second voice confirmation right in the browser
+                      without installing anything.
                     </p>
                   </div>
                 </div>
@@ -254,12 +255,12 @@ export default function HomePage() {
                   <span className={styles.specNum}>04</span>
                   <div>
                     <h3 className={styles.specRowTitle}>
-                      Archival print &amp; PDF certificate
+                      One-page printable PDF record
                     </h3>
                     <p className={styles.specRowDesc}>
-                      Every deed ships with a dedicated print stylesheet so
-                      either party can save a clean, one-page PDF record for
-                      personal files or small-claims documentation.
+                      Save any agreement as a crisp archival PDF for your
+                      personal folder, landlord handover, or small-claims
+                      paperwork.
                     </p>
                   </div>
                 </div>
@@ -267,14 +268,14 @@ export default function HomePage() {
 
               <div className={styles.bottomActionRow}>
                 <Link href="/create" className="btn btn-ink">
-                  Draft an agreement
+                  Write an agreement
                   <ArrowRight size={15} />
                 </Link>
                 <Link href="/verify" className="btn btn-secondary">
-                  Verify a deed hash
+                  Verify an agreement
                 </Link>
                 <Link href="/deals" className="btn btn-ghost">
-                  Browse sample ledger
+                  Browse my deals
                 </Link>
               </div>
             </div>

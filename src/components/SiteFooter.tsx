@@ -10,43 +10,43 @@ export function SiteFooter() {
         <div className={styles.top}>
           <div className={styles.brandCol}>
             <Link href="/" className={styles.brandRow}>
-              <BrandMark size={18} />
+              <BrandMark size={20} />
               <span>Handshake</span>
             </Link>
             <p className={styles.brandNote}>
-              Written, mutually verified proof for informal agreements—built for
-              WhatsApp and Mobile Money workflows across Zambia and Africa.
+              Clear written records for everyday promises—built around WhatsApp
+              and Mobile Money across Zambia and Africa.
             </p>
           </div>
 
           <div>
-            <h3 className={styles.colHeading}>Workspace</h3>
+            <h3 className={styles.colHeading}>Start</h3>
             <ul className={styles.links}>
               <li>
                 <Link href="/create" className={styles.link}>
-                  Draft an agreement
+                  Write an agreement
                 </Link>
               </li>
               <li>
                 <Link href="/deals" className={styles.link}>
-                  Personal ledger
+                  My deals
                 </Link>
               </li>
               <li>
                 <Link href="/verify" className={styles.link}>
-                  Verify a deed hash
+                  Verify an agreement
                 </Link>
               </li>
               <li>
                 <Link href="/deal/HSK-8F4A-29C1" className={styles.link}>
-                  Sample signing room
+                  Inspect a sample deal
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h3 className={styles.colHeading}>Templates</h3>
+            <h3 className={styles.colHeading}>Common Deals</h3>
             <ul className={styles.links}>
               <li>
                 <Link href="/create?template=friendly-loan" className={styles.link}>
@@ -72,21 +72,21 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h3 className={styles.colHeading}>Integrity</h3>
+            <h3 className={styles.colHeading}>How It Protects You</h3>
             <ul className={styles.links}>
               <li>
                 <Link href="/verify" className={styles.link}>
-                  SHA-256 verification
+                  SHA-256 tamper check
                 </Link>
               </li>
               <li>
                 <Link href="/#architecture" className={styles.link}>
-                  Immutable ledger design
+                  Locked terms &amp; history
                 </Link>
               </li>
               <li>
                 <Link href="/#process" className={styles.link}>
-                  Zero-custody model
+                  Zero-custody record
                 </Link>
               </li>
             </ul>
@@ -95,12 +95,12 @@ export function SiteFooter() {
 
         <div className={styles.bottom}>
           <p className={styles.legal}>
-            Handshake records mutual consent with cryptographic timestamps and
-            payment references. It is not a law firm, court, or escrow custodian.
+            Handshake records mutual consent, timestamps, and payment
+            references between two people. It is not a law firm or escrow
+            account—for land transfers or major commercial contracts, consult a
+            qualified advocate.
           </p>
-          <span className="font-mono">
-            Handshake · Lusaka / Pan-African Utility
-          </span>
+          <span className="font-mono">Handshake · Built in &amp; for Africa</span>
         </div>
       </div>
     </footer>

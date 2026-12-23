@@ -56,12 +56,12 @@ export function DeedCard({
   const isDeclined = deal.status === "declined";
 
   const statusMeta = isFulfilled
-    ? { label: "Fulfilled", cls: "status-fulfilled" }
+    ? { label: "Settled", cls: "status-fulfilled" }
     : isSealed
       ? { label: "Sealed", cls: "status-sealed" }
       : isDeclined
-        ? { label: "Changes requested", cls: "status-declined" }
-        : { label: "Awaiting signature", cls: "status-awaiting" };
+        ? { label: "Revisions requested", cls: "status-declined" }
+        : { label: "Waiting on signature", cls: "status-awaiting" };
 
   const activeHash = deal.sealHash || deal.draftHash;
   const cleanConditions = deal.conditions.filter((c) => c.trim());
@@ -71,12 +71,12 @@ export function DeedCard({
       className={`${styles.sheet} ${compact ? styles.compact : ""} ${
         isSealed ? styles.sheetSealed : ""
       } ${isDeclined ? styles.sheetDeclined : ""} deed-print-target`}
-      aria-label={`Handshake Deed ${deal.code}`}
+      aria-label={`Handshake Agreement ${deal.code}`}
     >
       {/* Registry Masthead */}
       <div className={styles.registryBar}>
         <div className={styles.registryLeft}>
-          <span className={styles.deedNo}>{deal.code || "HSK-DRAFT"}</span>
+          <span className={styles.deedNo}>{deal.code || "DRAFT"}</span>
           <span className={styles.deedCat}>
             {CATEGORY_LABELS[deal.category] || "Agreement"}
           </span>
@@ -92,21 +92,21 @@ export function DeedCard({
         </span>
       </div>
 
-      {/* Formal Title & Plain-Language Covenant */}
+      {/* Title & Plain-Language Summary */}
       <div className={styles.covenant}>
         <h2 className={styles.title}>
-          {deal.title.trim() || "Untitled Handshake Agreement"}
+          {deal.title.trim() || "Untitled Agreement"}
         </h2>
         <p className={styles.summary}>
           {deal.summary.trim() ||
-            "Plain-language summary of what both parties are agreeing to."}
+            "A clear, plain-language summary of what both people are agreeing to."}
         </p>
       </div>
 
-      {/* Value & Completion Ruled Row */}
+      {/* Value & Completion Date */}
       <div className={styles.ruledRow}>
         <div className={styles.cell}>
-          <span className={styles.cellLabel}>Agreed Value</span>
+          <span className={styles.cellLabel}>Amount agreed</span>
           <span className={`${styles.amountValue} tabular`}>
             {deal.amount > 0
               ? formatMoney(deal.amount, deal.currency)
@@ -114,37 +114,37 @@ export function DeedCard({
           </span>
         </div>
         <div className={styles.cell}>
-          <span className={styles.cellLabel}>Target Date</span>
+          <span className={styles.cellLabel}>By date</span>
           <span className={styles.dateValue}>
             {formatDisplayDate(deal.dueDate)}
           </span>
         </div>
       </div>
 
-      {/* Two Parties Ruled Row */}
+      {/* Both People */}
       <div className={styles.ruledRow}>
         <div className={styles.cell}>
           <span className={styles.cellLabel}>
-            Party A · {deal.creatorRole || "Creator"}
+            From · {deal.creatorRole || "Initiator"}
           </span>
           <span className={styles.partyName}>
-            {deal.creatorName.trim() || "Party A full name"}
+            {deal.creatorName.trim() || "Your full name"}
           </span>
           <span className={styles.partyPhone}>
             {deal.creatorPhone.trim() || "+260 ···"}
           </span>
           <span className={styles.signMetaOk}>
-            SIGNED ·{" "}
+            Written ·{" "}
             {deal.creatorSignedAt ? formatTimestamp(deal.creatorSignedAt) : "Now"}
           </span>
         </div>
 
         <div className={styles.cell}>
           <span className={styles.cellLabel}>
-            Party B · {deal.counterpartyRole || "Counterparty"}
+            With · {deal.counterpartyRole || "Counterparty"}
           </span>
           <span className={styles.partyName}>
-            {deal.counterpartyName.trim() || "Party B full name"}
+            {deal.counterpartyName.trim() || "Their full name"}
           </span>
           <span className={styles.partyPhone}>
             {deal.counterpartyPhone.trim() || "+260 ···"}
@@ -153,7 +153,7 @@ export function DeedCard({
           {isSealed ? (
             <>
               <span className={styles.signMetaOk}>
-                CONFIRMED ·{" "}
+                Confirmed ·{" "}
                 {deal.counterpartySignedAt
                   ? formatTimestamp(deal.counterpartySignedAt)
                   : ""}
@@ -175,9 +175,9 @@ export function DeedCard({
               )}
             </>
           ) : isDeclined ? (
-            <span className={styles.signMetaDeclined}>CHANGES REQUESTED</span>
+            <span className={styles.signMetaDeclined}>Revisions requested</span>
           ) : (
-            <span className={styles.signMetaPending}>AWAITING SIGNATURE</span>
+            <span className={styles.signMetaPending}>Waiting to confirm</span>
           )}
         </div>
       </div>
@@ -185,7 +185,7 @@ export function DeedCard({
       {/* Conditions */}
       {cleanConditions.length > 0 && (
         <div className={styles.conditionsBlock}>
-          <span className={styles.cellLabel}>Conditions</span>
+          <span className={styles.cellLabel}>What we agreed</span>
           <ol className={styles.conditionsList}>
             {cleanConditions.slice(0, compact ? 3 : 12).map((cond, idx) => (
               <li key={idx} className={styles.conditionRow}>
@@ -202,28 +202,28 @@ export function DeedCard({
       {/* Optional Reference Image */}
       {deal.attachmentUrl && !compact && (
         <div className={styles.attachmentBlock}>
-          <span className={styles.cellLabel}>Reference Attachment</span>
+          <span className={styles.cellLabel}>Attached photo</span>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={deal.attachmentUrl}
-            alt="Agreement reference attachment"
+            alt="Agreement reference photo"
             className={styles.attachmentImg}
           />
         </div>
       )}
 
-      {/* Decline Note */}
+      {/* Revision Note */}
       {isDeclined && deal.declineReason && (
         <div className={styles.declineBox}>
-          <strong>Revision note:</strong> {deal.declineReason}
+          <strong>Requested change:</strong> {deal.declineReason}
         </div>
       )}
 
-      {/* Cryptographic Registry Strip */}
+      {/* Fingerprint Footer */}
       <div className={styles.digestBar}>
         <div className={styles.digestLeft}>
           <span className={styles.digestLabel}>
-            {isSealed ? "SHA-256 Sealed Fingerprint" : "SHA-256 Draft Digest"}
+            {isSealed ? "Sealed fingerprint (SHA-256)" : "Draft fingerprint (SHA-256)"}
           </span>
           <span className={styles.digestHash}>
             {showFullHash ? activeHash : formatShortHash(activeHash)}
@@ -236,7 +236,7 @@ export function DeedCard({
               integrityVerified ? styles.verifyBadgeOk : styles.verifyBadgeDraft
             }
           >
-            {integrityVerified ? "INTEGRITY VERIFIED" : "UNSEALED DRAFT"}
+            {integrityVerified ? "Untampered" : "Not yet sealed"}
           </span>
         )}
       </div>

@@ -229,9 +229,9 @@ function ComposerInner() {
   return (
     <div className={`container ${styles.page}`}>
       <div className={styles.headRow}>
-        <h1 className={styles.pageTitle}>Draft a new agreement</h1>
+        <h1 className={styles.pageTitle}>Write an agreement</h1>
         <p className={styles.pageLead}>
-          Terms remain a draft until Party B confirms via link.
+          Nothing locks until the other person reads it and confirms.
         </p>
       </div>
 

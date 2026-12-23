@@ -259,7 +259,7 @@ export default function DealRoomPage() {
       <div className={`${styles.topBar} no-print`}>
         <div className={styles.breadcrumb}>
           <Link href="/deals" className={styles.crumbLink}>
-            Ledger
+            My Deals
           </Link>
           <span>/</span>
           <span className={styles.crumbCode}>{deal.code}</span>

@@ -61,8 +61,8 @@ export function HeroDeedShowcase() {
       <div className={styles.bar}>
         <span className={styles.caption}>
           {sealed
-            ? "Counter-signed · terms locked in SHA-256"
-            : "Live specimen · test counterparty seal"}
+            ? "Confirmed by both sides · terms locked"
+            : "Sample agreement · try confirming as Chanda"}
         </span>
         <div className={styles.actions}>
           {!sealed ? (
@@ -72,7 +72,7 @@ export function HeroDeedShowcase() {
               className="btn btn-primary btn-sm"
               onClick={() => setSealed(true)}
             >
-              Counter-sign &amp; seal
+              Confirm &amp; seal
             </button>
           ) : (
             <button
@@ -85,7 +85,7 @@ export function HeroDeedShowcase() {
             </button>
           )}
           <Link href="/deal/HSK-8F4A-29C1" className="btn btn-ghost btn-sm">
-            Full room
+            Open full deal
             <ArrowUpRight size={14} />
           </Link>
         </div>

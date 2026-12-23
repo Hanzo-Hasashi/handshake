@@ -16,10 +16,10 @@ type FilterOption = "all" | DealStatus;
 
 const FILTERS: Array<{ id: FilterOption; label: string }> = [
   { id: "all", label: "All" },
-  { id: "awaiting_counterparty", label: "Awaiting signature" },
+  { id: "awaiting_counterparty", label: "Waiting" },
   { id: "sealed", label: "Sealed" },
-  { id: "fulfilled", label: "Fulfilled" },
-  { id: "declined", label: "Changes requested" },
+  { id: "fulfilled", label: "Settled" },
+  { id: "declined", label: "Revisions" },
 ];
 
 export default function DealsVaultPage() {
@@ -73,11 +73,9 @@ export default function DealsVaultPage() {
     <div className={`container ${styles.page}`}>
       <div className={styles.headerRow}>
         <div className={styles.titleGroup}>
-          <h1 className={styles.title}>Agreement ledger</h1>
+          <h1 className={styles.title}>My deals</h1>
           <span className={styles.storageTag}>
-            {storageMode === "supabase"
-              ? "SUPABASE POSTGRES"
-              : "LOCAL VAULT · SUPABASE READY"}
+            {storageMode === "supabase" ? "Cloud synced" : "Saved on this device"}
           </span>
         </div>
 
@@ -89,12 +87,12 @@ export default function DealsVaultPage() {
               onClick={handleReset}
             >
               <RotateCcw size={13} />
-              Reset samples
+              Restore samples
             </button>
           )}
           <Link href="/create" className="btn btn-ink btn-sm">
             <Plus size={14} />
-            New agreement
+            Write an agreement
           </Link>
         </div>
       </div>
@@ -103,11 +101,11 @@ export default function DealsVaultPage() {
       <div className={styles.metricsStrip}>
         <div className={styles.metricItem}>
           <span className={`${styles.metricNum} tabular`}>{counts.total}</span>
-          <span className={styles.metricLabel}>Total</span>
+          <span className={styles.metricLabel}>Deals</span>
         </div>
         <div className={styles.metricItem}>
           <span className={`${styles.metricNum} tabular`}>{counts.awaiting}</span>
-          <span className={styles.metricLabel}>Awaiting signature</span>
+          <span className={styles.metricLabel}>Waiting on signature</span>
         </div>
         <div className={styles.metricItem}>
           <span className={`${styles.metricNum} tabular`}>{counts.sealed}</span>
@@ -115,7 +113,7 @@ export default function DealsVaultPage() {
         </div>
         <div className={styles.metricItem}>
           <span className={`${styles.metricNum} tabular`}>{counts.fulfilled}</span>
-          <span className={styles.metricLabel}>Fulfilled</span>
+          <span className={styles.metricLabel}>Settled</span>
         </div>
       </div>
 
