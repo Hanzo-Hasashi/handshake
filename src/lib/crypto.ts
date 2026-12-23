@@ -169,5 +169,6 @@ export function generateDealCode(): string {
 
 export function formatShortHash(hash?: string): string {
   if (!hash) return "Pending seal";
+  if (!/^[a-f0-9]{24,}$/i.test(hash)) return hash;
   return `${hash.slice(0, 10)}···${hash.slice(-8)}`;
 }

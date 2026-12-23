@@ -3,7 +3,7 @@
   top: 0;
   z-index: 50;
   height: var(--header-height);
-  background-color: rgba(247, 245, 240, 0.88);
+  background-color: rgba(247, 245, 240, 0.96);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-hairline);
