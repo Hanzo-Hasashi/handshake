@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ShieldCheck, RotateCcw, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { DeedCard } from "./DeedCard";
 import styles from "./HeroDeedShowcase.module.css";
 
@@ -11,7 +11,7 @@ const DEMO_DRAFT = {
   category: "artisan-deposit" as const,
   title: "Custom 6-Seater Mukwa Dining Table",
   summary:
-    "Deposit toward seasoned Mukwa hardwood timber, matte finish, and workshop labor for delivery to Ibex Hill, Lusaka.",
+    "Deposit toward seasoned Mukwa hardwood timber, matte polyurethane finish, and workshop labor for delivery to Ibex Hill, Lusaka.",
   currency: "ZMW" as const,
   amount: 6500,
   dueDate: "2027-01-18",
@@ -50,7 +50,7 @@ export function HeroDeedShowcase() {
       };
 
   return (
-    <div className={styles.wrapper}>
+    <div className={styles.wrap}>
       <DeedCard
         deal={previewDeal}
         compact
@@ -58,13 +58,13 @@ export function HeroDeedShowcase() {
         integrityVerified={sealed}
       />
 
-      <div className={styles.controlStrip}>
-        <span className={styles.controlHint}>
+      <div className={styles.bar}>
+        <span className={styles.caption}>
           {sealed
-            ? "Both parties confirmed — terms cryptographically locked."
-            : "Interactive preview — try sealing as the counterparty."}
+            ? "Counter-signed · terms locked in SHA-256"
+            : "Live specimen · test counterparty seal"}
         </span>
-        <div className={styles.controlActions}>
+        <div className={styles.actions}>
           {!sealed ? (
             <button
               type="button"
@@ -72,8 +72,7 @@ export function HeroDeedShowcase() {
               className="btn btn-primary btn-sm"
               onClick={() => setSealed(true)}
             >
-              <ShieldCheck size={15} />
-              Seal Agreement
+              Counter-sign &amp; seal
             </button>
           ) : (
             <button
@@ -82,15 +81,11 @@ export function HeroDeedShowcase() {
               className="btn btn-secondary btn-sm"
               onClick={() => setSealed(false)}
             >
-              <RotateCcw size={14} />
               Reset
             </button>
           )}
-          <Link
-            href="/deal/HSK-8F4A-29C1"
-            className="btn btn-ghost btn-sm"
-          >
-            Open Full Room
+          <Link href="/deal/HSK-8F4A-29C1" className="btn btn-ghost btn-sm">
+            Full room
             <ArrowUpRight size={14} />
           </Link>
         </div>

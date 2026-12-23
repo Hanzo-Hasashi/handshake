@@ -2,14 +2,7 @@
 
 import React, { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  Plus,
-  Trash2,
-  Upload,
-  ShieldCheck,
-  ArrowRight,
-  Sparkles,
-} from "lucide-react";
+import { Plus, Trash2, Upload, ArrowRight } from "lucide-react";
 import type { CurrencyCode, DealCategory } from "@/types/handshake";
 import {
   CURRENCIES,
@@ -65,31 +58,23 @@ function ComposerInner() {
   const searchParams = useSearchParams();
   const initialTemplateParam = searchParams.get("template");
 
-  const [category, setCategory] = useState<DealCategory>("artisan-deposit");
+  const [category, setCategory] = useState<DealCategory>("friendly-loan");
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
   const [currency, setCurrency] = useState<CurrencyCode>("ZMW");
-  const [amount, setAmount] = useState("6500");
-  const [dueDate, setDueDate] = useState(() => addDaysIso(21));
+  const [amount, setAmount] = useState("4500");
+  const [dueDate, setDueDate] = useState(() => addDaysIso(30));
 
   const [creatorName, setCreatorName] = useState("");
   const [creatorPhone, setCreatorPhone] = useState("+260 ");
-  const [creatorRole, setCreatorRole] = useState("Client");
+  const [creatorRole, setCreatorRole] = useState("Lender");
 
   const [counterpartyName, setCounterpartyName] = useState("");
   const [counterpartyPhone, setCounterpartyPhone] = useState("+260 ");
-  const [counterpartyRole, setCounterpartyRole] = useState("Craftsperson");
+  const [counterpartyRole, setCounterpartyRole] = useState("Borrower");
 
-  const [conditions, setConditions] = useState<string[]>([
-    "50% deposit covers initial materials and commencement.",
-    "Balance is payable upon inspection and completion in agreed condition.",
-  ]);
-
-  const [milestones, setMilestones] = useState<MilestoneDraft[]>([
-    { id: "m1", title: "Initial Deposit", amount: "3250", dueDate: addDaysIso(1) },
-    { id: "m2", title: "Completion & Handover Balance", amount: "3250", dueDate: addDaysIso(21) },
-  ]);
-
+  const [conditions, setConditions] = useState<string[]>([]);
+  const [milestones, setMilestones] = useState<MilestoneDraft[]>([]);
   const [attachmentUrl, setAttachmentUrl] = useState<string | undefined>(undefined);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -103,7 +88,14 @@ function ComposerInner() {
       setCreatorRole("Party A");
       setCounterpartyRole("Party B");
       setConditions([""]);
-      setMilestones([{ id: `m-${Date.now()}`, title: "Final Settlement", amount: amount || "0", dueDate: addDaysIso(14) }]);
+      setMilestones([
+        {
+          id: `m-${Date.now()}`,
+          title: "Final Settlement",
+          amount: amount || "0",
+          dueDate: addDaysIso(14),
+        },
+      ]);
       return;
     }
 
@@ -129,16 +121,11 @@ function ComposerInner() {
 
   useEffect(() => {
     const matched = DEAL_TEMPLATES.find((t) => t.id === initialTemplateParam);
-    if (matched) {
-      applyTemplate(matched.id);
-    } else {
-      applyTemplate("friendly-loan");
-    }
+    applyTemplate(matched ? matched.id : "friendly-loan");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialTemplateParam]);
 
   const numericAmount = Number(amount) || 0;
-
   const milestonesTotal = useMemo(
     () => milestones.reduce((sum, m) => sum + (Number(m.amount) || 0), 0),
     [milestones]
@@ -163,7 +150,7 @@ function ComposerInner() {
       const dataUrl = await compressImageToDataUrl(file);
       setAttachmentUrl(dataUrl);
     } catch {
-      setError("Could not process that image. Please try a JPG or PNG photo.");
+      setError("Could not process that image. Please upload a JPG or PNG file.");
     }
   };
 
@@ -172,15 +159,15 @@ function ComposerInner() {
     setError(null);
 
     if (!title.trim()) {
-      setError("Please give this agreement a clear title.");
+      setError("Enter a clear agreement title.");
       return;
     }
     if (!summary.trim()) {
-      setError("Please add a brief plain-language summary of the promise.");
+      setError("Enter a plain-language summary of what is agreed.");
       return;
     }
     if (!creatorName.trim() || !counterpartyName.trim()) {
-      setError("Please enter full names for both Party A and Party B.");
+      setError("Enter full names for both Party A and Party B.");
       return;
     }
 
@@ -212,7 +199,7 @@ function ComposerInner() {
 
       router.push(`/deal/${created.code}?created=1`);
     } catch {
-      setError("Something went wrong creating your Handshake. Please try again.");
+      setError("Could not create your Handshake draft. Please try again.");
       setSubmitting(false);
     }
   };
@@ -236,29 +223,28 @@ function ComposerInner() {
     counterpartyOtpVerified: false,
     conditions,
     attachmentUrl,
-    draftHash: "Computed with SHA-256 when you lock this draft",
+    draftHash: "Computed with SHA-256 when draft is locked",
   };
 
   return (
     <div className={`container ${styles.page}`}>
-      <div className={styles.pageHeader}>
-        <span className="eyebrow">30-Second Composer</span>
-        <h1 className={styles.pageTitle}>Draft a new Handshake</h1>
+      <div className={styles.headRow}>
+        <h1 className={styles.pageTitle}>Draft a new agreement</h1>
         <p className={styles.pageLead}>
-          Pick a template or write in your own words. As soon as you lock the
-          draft, you&apos;ll get a single link to share on WhatsApp for mutual
-          confirmation.
+          Terms remain a draft until Party B confirms via link.
         </p>
       </div>
 
-      {/* Template Chips */}
-      <div className={styles.templateStrip} role="group" aria-label="Agreement Templates">
+      {/* Underline Template Bar */}
+      <div className={styles.templateBar} role="tablist" aria-label="Templates">
         {DEAL_TEMPLATES.map((tpl) => (
           <button
             key={tpl.id}
             type="button"
-            className={`${styles.templateChip} ${
-              category === tpl.id ? styles.templateChipActive : ""
+            role="tab"
+            aria-selected={category === tpl.id}
+            className={`${styles.templateTab} ${
+              category === tpl.id ? styles.templateTabActive : ""
             }`}
             onClick={() => applyTemplate(tpl.id)}
           >
@@ -267,34 +253,35 @@ function ComposerInner() {
         ))}
         <button
           type="button"
-          className={`${styles.templateChip} ${
-            category === "custom" ? styles.templateChipActive : ""
+          role="tab"
+          aria-selected={category === "custom"}
+          className={`${styles.templateTab} ${
+            category === "custom" ? styles.templateTabActive : ""
           }`}
           onClick={() => applyTemplate("custom")}
         >
-          Blank Custom
+          Blank
         </button>
       </div>
 
       <form onSubmit={handleSubmit} className={styles.composerGrid} noValidate>
-        {/* Left Form Column */}
-        <div className={styles.formCol}>
-          {/* 1. Deal Details */}
-          <section className={styles.sectionCard}>
-            <div className={styles.sectionCardHeader}>
-              <h2 className={styles.sectionCardTitle}>What are you agreeing on?</h2>
-              <span className={styles.sectionStep}>01 · Terms</span>
+        {/* Unified White Document Form */}
+        <div className={styles.formSheet}>
+          <section className={styles.formSection}>
+            <div className={styles.sectionHead}>
+              <h2 className={styles.sectionTitle}>Terms &amp; value</h2>
+              <span className={styles.sectionNum}>01</span>
             </div>
 
             <div className="field-group">
               <label htmlFor="deal-title" className="field-label">
-                Agreement Title
+                Title
               </label>
               <input
                 id="deal-title"
                 type="text"
                 className="field-input"
-                placeholder="e.g., Personal Loan — Car Service or Custom Dining Table Deposit"
+                placeholder="e.g., Personal Loan — Car Repair"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 required
@@ -303,12 +290,12 @@ function ComposerInner() {
 
             <div className="field-group">
               <label htmlFor="deal-summary" className="field-label">
-                Plain-Language Promise
+                Plain-language promise
               </label>
               <textarea
                 id="deal-summary"
                 className="field-textarea"
-                placeholder="Describe clearly what is being paid, built, delivered, or lent."
+                placeholder="State clearly what is being lent, built, sold, or delivered."
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
                 required
@@ -322,7 +309,7 @@ function ComposerInner() {
                 </label>
                 <select
                   id="deal-currency"
-                  className="field-select"
+                  className="field-select font-mono"
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
                 >
@@ -336,7 +323,7 @@ function ComposerInner() {
 
               <div className="field-group">
                 <label htmlFor="deal-amount" className="field-label">
-                  Total Amount (0 if non-monetary)
+                  Total amount
                 </label>
                 <input
                   id="deal-amount"
@@ -351,7 +338,7 @@ function ComposerInner() {
 
               <div className="field-group">
                 <label htmlFor="deal-due-date" className="field-label">
-                  Target Completion Date
+                  Target completion
                 </label>
                 <input
                   id="deal-due-date"
@@ -364,19 +351,18 @@ function ComposerInner() {
             </div>
           </section>
 
-          {/* 2. Both Parties */}
-          <section className={styles.sectionCard}>
-            <div className={styles.sectionCardHeader}>
-              <h2 className={styles.sectionCardTitle}>Who is making this Handshake?</h2>
-              <span className={styles.sectionStep}>02 · Parties</span>
+          <section className={styles.formSection}>
+            <div className={styles.sectionHead}>
+              <h2 className={styles.sectionTitle}>Parties</h2>
+              <span className={styles.sectionNum}>02</span>
             </div>
 
-            <div className={styles.partySubgrid}>
-              <div className={styles.partyBox}>
-                <span className={styles.partyBoxHeading}>Party A · You</span>
+            <div className={styles.partySplit}>
+              <div className={styles.partyCol}>
+                <span className={styles.partyTag}>Party A · Initiator</span>
                 <div className="field-group">
                   <label htmlFor="creator-name" className="field-label">
-                    Full Name
+                    Full name
                   </label>
                   <input
                     id="creator-name"
@@ -396,31 +382,29 @@ function ComposerInner() {
                     id="creator-phone"
                     type="tel"
                     className="field-input font-mono"
-                    placeholder="+260 97 ..."
                     value={creatorPhone}
                     onChange={(e) => setCreatorPhone(e.target.value)}
                   />
                 </div>
                 <div className="field-group">
                   <label htmlFor="creator-role" className="field-label">
-                    Your Role
+                    Role
                   </label>
                   <input
                     id="creator-role"
                     type="text"
                     className="field-input"
-                    placeholder="Lender, Client, Seller..."
                     value={creatorRole}
                     onChange={(e) => setCreatorRole(e.target.value)}
                   />
                 </div>
               </div>
 
-              <div className={styles.partyBox}>
-                <span className={styles.partyBoxHeading}>Party B · Counterparty</span>
+              <div className={styles.partyCol}>
+                <span className={styles.partyTag}>Party B · Counterparty</span>
                 <div className="field-group">
                   <label htmlFor="counterparty-name" className="field-label">
-                    Full Name
+                    Full name
                   </label>
                   <input
                     id="counterparty-name"
@@ -440,20 +424,18 @@ function ComposerInner() {
                     id="counterparty-phone"
                     type="tel"
                     className="field-input font-mono"
-                    placeholder="+260 96 ..."
                     value={counterpartyPhone}
                     onChange={(e) => setCounterpartyPhone(e.target.value)}
                   />
                 </div>
                 <div className="field-group">
                   <label htmlFor="counterparty-role" className="field-label">
-                    Their Role
+                    Role
                   </label>
                   <input
                     id="counterparty-role"
                     type="text"
                     className="field-input"
-                    placeholder="Borrower, Carpenter, Buyer..."
                     value={counterpartyRole}
                     onChange={(e) => setCounterpartyRole(e.target.value)}
                   />
@@ -462,20 +444,19 @@ function ComposerInner() {
             </div>
           </section>
 
-          {/* 3. Conditions */}
-          <section className={styles.sectionCard}>
-            <div className={styles.sectionCardHeader}>
-              <h2 className={styles.sectionCardTitle}>Clear ground rules</h2>
-              <span className={styles.sectionStep}>03 · Conditions</span>
+          <section className={styles.formSection}>
+            <div className={styles.sectionHead}>
+              <h2 className={styles.sectionTitle}>Conditions</h2>
+              <span className={styles.sectionNum}>03</span>
             </div>
 
             <div className={styles.listStack}>
               {conditions.map((cond, idx) => (
-                <div key={idx} className={styles.inlineItemRow}>
+                <div key={idx} className={styles.inlineRow}>
                   <input
                     type="text"
                     className="field-input"
-                    placeholder={`Condition ${idx + 1}...`}
+                    placeholder={`Condition ${idx + 1}`}
                     value={cond}
                     onChange={(e) =>
                       setConditions((prev) =>
@@ -485,35 +466,34 @@ function ComposerInner() {
                   />
                   <button
                     type="button"
-                    className={styles.iconBtn}
+                    className={styles.removeBtn}
                     aria-label={`Remove condition ${idx + 1}`}
                     onClick={() =>
                       setConditions((prev) => prev.filter((_, i) => i !== idx))
                     }
                   >
-                    <Trash2 size={15} />
+                    <Trash2 size={14} />
                   </button>
                 </div>
               ))}
             </div>
 
-            <div className={styles.listFooter}>
+            <div>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
                 onClick={() => setConditions((prev) => [...prev, ""])}
               >
-                <Plus size={14} />
-                Add Condition
+                <Plus size={13} />
+                Add condition
               </button>
             </div>
           </section>
 
-          {/* 4. Payment & Delivery Milestones */}
-          <section className={styles.sectionCard}>
-            <div className={styles.sectionCardHeader}>
-              <h2 className={styles.sectionCardTitle}>Milestones &amp; Installments</h2>
-              <span className={styles.sectionStep}>04 · Schedule</span>
+          <section className={styles.formSection}>
+            <div className={styles.sectionHead}>
+              <h2 className={styles.sectionTitle}>Payment &amp; delivery schedule</h2>
+              <span className={styles.sectionNum}>04</span>
             </div>
 
             <div className={styles.listStack}>
@@ -522,7 +502,7 @@ function ComposerInner() {
                   <input
                     type="text"
                     className="field-input"
-                    placeholder="Milestone name"
+                    placeholder="Milestone description"
                     value={ms.title}
                     onChange={(e) =>
                       setMilestones((prev) =>
@@ -561,19 +541,19 @@ function ComposerInner() {
                   />
                   <button
                     type="button"
-                    className={styles.iconBtn}
+                    className={styles.removeBtn}
                     aria-label={`Remove milestone ${idx + 1}`}
                     onClick={() =>
                       setMilestones((prev) => prev.filter((_, i) => i !== idx))
                     }
                   >
-                    <Trash2 size={15} />
+                    <Trash2 size={14} />
                   </button>
                 </div>
               ))}
             </div>
 
-            <div className={styles.listFooter}>
+            <div className={styles.listFoot}>
               <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                 <button
                   type="button"
@@ -590,8 +570,8 @@ function ComposerInner() {
                     ])
                   }
                 >
-                  <Plus size={14} />
-                  Add Milestone
+                  <Plus size={13} />
+                  Add milestone
                 </button>
                 {numericAmount > 0 && milestones.length > 0 && (
                   <button
@@ -599,62 +579,55 @@ function ComposerInner() {
                     className="btn btn-ghost btn-sm"
                     onClick={splitMilestonesEvenly}
                   >
-                    <Sparkles size={14} />
-                    Split {formatMoney(numericAmount, currency)} evenly
+                    Split evenly
                   </button>
                 )}
               </div>
 
               {numericAmount > 0 && (
                 <span
-                  className={`${styles.sumHint} ${
-                    milestonesTotal === numericAmount ? styles.sumHintMatch : ""
+                  className={`${styles.sumText} ${
+                    milestonesTotal === numericAmount ? styles.sumTextMatch : ""
                   }`}
                 >
-                  Scheduled: {formatMoney(milestonesTotal, currency)} /{" "}
+                  {formatMoney(milestonesTotal, currency)} /{" "}
                   {formatMoney(numericAmount, currency)}
                 </span>
               )}
             </div>
           </section>
 
-          {/* 5. Optional Reference Photo */}
-          <section className={styles.sectionCard}>
-            <div className={styles.sectionCardHeader}>
-              <h2 className={styles.sectionCardTitle}>Optional Photo Evidence</h2>
-              <span className={styles.sectionStep}>05 · Attachment</span>
+          <section className={styles.formSection}>
+            <div className={styles.sectionHead}>
+              <h2 className={styles.sectionTitle}>Reference attachment (optional)</h2>
+              <span className={styles.sectionNum}>05</span>
             </div>
 
-            <div className={styles.uploadBox}>
+            <div className={styles.uploadRow}>
               {attachmentUrl ? (
-                <div className={styles.uploadPreviewRow}>
+                <div className={styles.uploadPreview}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={attachmentUrl}
-                    alt="Uploaded reference preview"
+                    alt="Attached preview"
                     className={styles.uploadThumb}
                   />
                   <div>
-                    <div className="field-label">Reference photo attached</div>
-                    <div className="field-hint">
-                      Included directly on the printed deed certificate.
-                    </div>
+                    <div className="field-label">Photo attached</div>
+                    <div className="field-hint">Embedded on the deed certificate.</div>
                   </div>
                 </div>
               ) : (
                 <div>
-                  <div className="field-label">Attach an item, sketch, or receipt photo</div>
-                  <div className="field-hint">
-                    Optional — great for phone/laptop serial numbers, timber
-                    samples, or rental move-in condition.
-                  </div>
+                  <div className="field-label">Item serial, sketch, or receipt photo</div>
+                  <div className="field-hint">Compressed automatically for low-bandwidth sharing.</div>
                 </div>
               )}
 
               <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
                 <label className="btn btn-secondary btn-sm" style={{ cursor: "pointer" }}>
-                  <Upload size={14} />
-                  {attachmentUrl ? "Replace" : "Upload Photo"}
+                  <Upload size={13} />
+                  {attachmentUrl ? "Replace" : "Attach photo"}
                   <input
                     type="file"
                     accept="image/*"
@@ -665,8 +638,8 @@ function ComposerInner() {
                 {attachmentUrl && (
                   <button
                     type="button"
-                    className={styles.iconBtn}
-                    aria-label="Remove attached photo"
+                    className={styles.removeBtn}
+                    aria-label="Remove attachment"
                     onClick={() => setAttachmentUrl(undefined)}
                   >
                     <Trash2 size={14} />
@@ -676,39 +649,29 @@ function ComposerInner() {
             </div>
           </section>
 
-          {error && <div className={styles.errorBox}>{error}</div>}
+          {error && <div className={styles.errorBanner}>{error}</div>}
 
-          {/* Submit Bar */}
-          <div className={styles.submitBar}>
-            <div className={styles.submitNote}>
-              <span className={styles.submitNoteTitle}>
-                <ShieldCheck
-                  size={16}
-                  style={{ display: "inline", verticalAlign: "-3px", marginRight: "6px" }}
-                />
-                Lock draft &amp; generate WhatsApp invite link
-              </span>
-              <span className={styles.submitNoteDesc}>
-                Nothing becomes binding until {counterpartyName.trim() || "Party B"} confirms.
-              </span>
-            </div>
+          <div className={styles.submitFooter}>
+            <span className={styles.submitHint}>
+              Generates a unique Deal Code &amp; SHA-256 draft digest.
+            </span>
             <button
               type="submit"
               id="create-handshake-submit"
-              className={`btn btn-lg ${styles.submitBtn}`}
+              className="btn btn-ink"
               disabled={submitting}
             >
-              {submitting ? "Generating Deed..." : "Create Handshake"}
-              <ArrowRight size={17} />
+              {submitting ? "Generating deed..." : "Lock draft & continue"}
+              <ArrowRight size={15} />
             </button>
           </div>
         </div>
 
-        {/* Sticky Live Preview Column */}
+        {/* Sticky Live Covenant Preview */}
         <aside className={styles.previewCol} aria-label="Live Deed Preview">
-          <div className={styles.previewLabel}>
-            <span>Live Certificate Preview</span>
-            <span>Updates as you type</span>
+          <div className={styles.previewBar}>
+            <span>Specimen preview</span>
+            <span>Live</span>
           </div>
           <DeedCard deal={previewDeal} compact />
         </aside>
@@ -721,8 +684,8 @@ export default function CreateHandshakePage() {
   return (
     <Suspense
       fallback={
-        <div className="container" style={{ padding: "72px 24px", color: "var(--ink-muted)" }}>
-          Loading Handshake Composer...
+        <div className="container" style={{ padding: "56px 28px", color: "var(--ink-muted)" }}>
+          Loading composer...
         </div>
       }
     >

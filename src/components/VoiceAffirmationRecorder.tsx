@@ -41,7 +41,7 @@ export function VoiceAffirmationRecorder({
   const startRecording = async () => {
     setError(null);
     if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
-      setError("Voice recording is not supported in this browser.");
+      setError("Voice recording is unavailable in this browser.");
       return;
     }
 
@@ -83,7 +83,7 @@ export function VoiceAffirmationRecorder({
         });
       }, 1000);
     } catch {
-      setError("Microphone permission denied — you can still seal with typed name & OTP.");
+      setError("Microphone access declined — you can still seal with OTP and typed name.");
     }
   };
 
@@ -96,73 +96,47 @@ export function VoiceAffirmationRecorder({
   return (
     <div
       style={{
-        padding: "14px",
-        borderRadius: "10px",
-        border: "1px solid var(--border-hairline)",
-        backgroundColor: "var(--bg-inset)",
+        padding: "12px",
+        borderRadius: "4px",
+        border: "1px solid var(--rule-hairline)",
+        backgroundColor: "#faf9f6",
         display: "flex",
         flexDirection: "column",
-        gap: "10px",
+        gap: "8px",
       }}
     >
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "10px",
-        }}
-      >
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px" }}>
         <div>
-          <div className="field-label">Voice Affirmation (optional · 5–10s)</div>
+          <div className="field-label">04 · Spoken affirmation (optional)</div>
           <div className="field-hint">
-            Say: &ldquo;I, {speakerName || "your name"}, agree to these terms.&rdquo;
+            &ldquo;I, {speakerName || "your name"}, agree to these terms.&rdquo;
           </div>
         </div>
 
         {!recording && !audioUrl && (
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={startRecording}
-          >
-            <Mic size={14} />
+          <button type="button" className="btn btn-secondary btn-sm" onClick={startRecording}>
+            <Mic size={13} />
             Record
           </button>
         )}
 
         {recording && (
-          <button
-            type="button"
-            className="btn btn-danger-soft btn-sm"
-            onClick={stopRecording}
-          >
-            <Square size={12} fill="currentColor" />
+          <button type="button" className="btn btn-danger-soft btn-sm" onClick={stopRecording}>
+            <Square size={11} fill="currentColor" />
             Stop ({seconds}s)
           </button>
         )}
 
         {audioUrl && !recording && (
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={clearAudio}
-          >
-            <Trash2 size={14} />
+          <button type="button" className="btn btn-ghost btn-sm" onClick={clearAudio}>
+            <Trash2 size={13} />
             Remove
           </button>
         )}
       </div>
 
-      {audioUrl && (
-        <audio controls src={audioUrl} style={{ width: "100%", height: "34px" }} />
-      )}
-
-      {error && (
-        <div style={{ fontSize: "0.78rem", color: "var(--accent-brass)" }}>
-          {error}
-        </div>
-      )}
+      {audioUrl && <audio controls src={audioUrl} style={{ width: "100%", height: "32px" }} />}
+      {error && <div style={{ fontSize: "0.76rem", color: "var(--pending)" }}>{error}</div>}
     </div>
   );
 }

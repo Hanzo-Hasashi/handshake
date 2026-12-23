@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { RotateCcw } from "lucide-react";
 
 interface SignaturePadProps {
   onChange: (dataUrl: string | undefined) => void;
@@ -17,13 +16,13 @@ export function SignaturePad({ onChange }: SignaturePadProps) {
     if (!canvas) return;
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
-    canvas.width = Math.max(rect.width, 280) * dpr;
-    canvas.height = 112 * dpr;
+    canvas.width = Math.max(rect.width, 260) * dpr;
+    canvas.height = 104 * dpr;
     const ctx = canvas.getContext("2d");
     if (ctx) {
       ctx.scale(dpr, dpr);
-      ctx.strokeStyle = "#141411";
-      ctx.lineWidth = 2.1;
+      ctx.strokeStyle = "#111110";
+      ctx.lineWidth = 1.9;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
     }
@@ -32,10 +31,7 @@ export function SignaturePad({ onChange }: SignaturePadProps) {
   const getPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current!;
     const rect = canvas.getBoundingClientRect();
-    return {
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    };
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -82,23 +78,16 @@ export function SignaturePad({ onChange }: SignaturePadProps) {
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-        }}
-      >
-        <span className="field-label">Draw Signature (optional)</span>
+    <div className="field-group">
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <span className="field-label">03 · Signature (optional)</span>
         {hasStroke && (
           <button
             type="button"
             className="btn btn-ghost btn-sm"
             onClick={clear}
-            style={{ padding: "4px 8px", fontSize: "0.76rem" }}
+            style={{ padding: "2px 6px", fontSize: "0.74rem" }}
           >
-            <RotateCcw size={12} />
             Clear
           </button>
         )}
@@ -107,8 +96,8 @@ export function SignaturePad({ onChange }: SignaturePadProps) {
       <div
         style={{
           position: "relative",
-          borderRadius: "10px",
-          border: "1px solid var(--border-strong)",
+          borderRadius: "4px",
+          border: "1px solid var(--rule-medium)",
           backgroundColor: "#ffffff",
           overflow: "hidden",
           touchAction: "none",
@@ -122,7 +111,7 @@ export function SignaturePad({ onChange }: SignaturePadProps) {
           onPointerLeave={handlePointerUp}
           style={{
             width: "100%",
-            height: "112px",
+            height: "104px",
             display: "block",
             cursor: "crosshair",
           }}
@@ -136,13 +125,14 @@ export function SignaturePad({ onChange }: SignaturePadProps) {
               alignItems: "center",
               justifyContent: "center",
               pointerEvents: "none",
-              fontFamily: "var(--font-serif)",
-              fontStyle: "italic",
-              color: "#b8b3a8",
-              fontSize: "0.96rem",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.72rem",
+              letterSpacing: "0.06em",
+              textTransform: "uppercase",
+              color: "var(--ink-faint)",
             }}
           >
-            Sign here with finger or mouse
+            Draw signature
           </span>
         )}
       </div>

@@ -1,12 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Fingerprint,
-  MessageSquareShare,
-  Mic,
-  FileCheck2,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { HeroDeedShowcase } from "@/components/HeroDeedShowcase";
 import { DEAL_TEMPLATES } from "@/lib/templates";
 import styles from "./page.module.css";
@@ -14,53 +8,54 @@ import styles from "./page.module.css";
 export default function HomePage() {
   return (
     <>
-      {/* Hero */}
+      {/* Hero Spread */}
       <section className={styles.hero}>
         <div className={`container ${styles.heroGrid}`}>
           <div className={styles.heroCopy}>
-            <span className={styles.heroEyebrow}>
-              Zambia &amp; Africa · Informal Trust Infrastructure
-            </span>
             <h1 className={styles.heroTitle}>
-              Put everyday deals in writing in <em>thirty seconds.</em>
+              Put the agreement in writing before money changes hands.
             </h1>
             <p className={styles.heroLead}>
-              Friendly loans, carpenter deposits, freelance projects, or
-              installment sales—most promises live in buried WhatsApp chats until
-              memories disagree. Handshake turns them into a clean, mutually
-              sealed record both sides can trust.
+              Most personal loans, carpenter deposits, and freelance deals live
+              in WhatsApp threads until two memories disagree. Draft clear terms
+              in thirty seconds, send one link, and lock both signatures with a
+              verifiable SHA-256 record.
             </p>
 
             <div className={styles.heroActions}>
               <Link
                 href="/create"
                 id="hero-create-cta"
-                className="btn btn-primary btn-lg"
+                className="btn btn-ink btn-lg"
               >
-                Draft a Handshake
-                <ArrowRight size={17} />
+                Draft an agreement
+                <ArrowRight size={15} />
               </Link>
               <Link
                 href="/deal/HSK-8F4A-29C1"
                 id="hero-demo-cta"
                 className="btn btn-secondary btn-lg"
               >
-                Try Live Signing Room
+                Open live room
               </Link>
             </div>
 
-            <div className={styles.heroProofRow}>
-              <div className={styles.proofStat}>
-                <span className={styles.proofValue}>SHA-256</span>
-                <span className={styles.proofLabel}>Tamper-evident seal</span>
+            <div className={styles.specStrip}>
+              <div className={styles.specItem}>
+                <span className={styles.specKey}>Currencies</span>
+                <span className={styles.specVal}>ZMW, USD, KES, NGN, ZAR, GHS</span>
               </div>
-              <div className={styles.proofStat}>
-                <span className={styles.proofValue}>WhatsApp-First</span>
-                <span className={styles.proofLabel}>No app install required</span>
+              <div className={styles.specItem}>
+                <span className={styles.specKey}>Integrity</span>
+                <span className={styles.specVal}>Client-verifiable SHA-256 seal</span>
               </div>
-              <div className={styles.proofStat}>
-                <span className={styles.proofValue}>8 Currencies</span>
-                <span className={styles.proofLabel}>ZMW, USD, KES, NGN &amp; more</span>
+              <div className={styles.specItem}>
+                <span className={styles.specKey}>Delivery</span>
+                <span className={styles.specVal}>Single link over WhatsApp · no app</span>
+              </div>
+              <div className={styles.specItem}>
+                <span className={styles.specKey}>Custody</span>
+                <span className={styles.specVal}>Zero funds held · pure record</span>
               </div>
             </div>
           </div>
@@ -69,226 +64,219 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* How It Works */}
-      <section id="how-it-works" className={styles.section}>
+      {/* Agreement Directory (Ruled Ledger Table) */}
+      <section id="templates" className={styles.band}>
         <div className="container">
-          <div className={styles.sectionHeader}>
-            <span className="eyebrow">How It Works</span>
-            <h2 className={styles.sectionTitle}>
-              Dignified clarity without lawyers or awkwardness.
+          <div className={styles.bandHead}>
+            <h2 className={styles.bandTitle}>
+              Six everyday agreements, ready to draft.
             </h2>
-            <p className={styles.sectionSubtitle}>
-              Putting terms in writing protects the relationship as much as the
-              money. Three calm steps from verbal agreement to sealed record.
+            <p className={styles.bandNote}>
+              Each template starts with plain-language conditions and realistic
+              payment milestones. Select any row to open the composer pre-filled.
             </p>
           </div>
 
-          <div className={styles.stepsGrid}>
-            <div className={styles.stepCard}>
-              <span className={styles.stepNum}>STEP 01</span>
-              <h3 className={styles.stepHeading}>Write the promise in plain words</h3>
-              <p className={styles.stepBody}>
-                Pick a template or start blank. Enter the two names, Kwacha or
-                USD amount, target date, and repayment or delivery milestones in
-                under thirty seconds.
-              </p>
+          <div className={styles.indexTable}>
+            <div className={styles.indexHeader} aria-hidden="true">
+              <span>No.</span>
+              <span>Agreement</span>
+              <span>Parties</span>
+              <span>Typical use</span>
+              <span style={{ textAlign: "right" }}>Action</span>
             </div>
 
-            <div className={styles.stepCard}>
-              <span className={styles.stepNum}>STEP 02</span>
-              <h3 className={styles.stepHeading}>Send one link on WhatsApp</h3>
-              <p className={styles.stepBody}>
-                Your counterparty opens the Handshake link directly in their
-                mobile browser. No downloads, no passwords—just the exact terms
-                formatted cleanly for small screens.
-              </p>
-            </div>
-
-            <div className={styles.stepCard}>
-              <span className={styles.stepNum}>STEP 03</span>
-              <h3 className={styles.stepHeading}>Seal &amp; log every Mobile Money ref</h3>
-              <p className={styles.stepBody}>
-                They confirm with a 6-digit code, signature, or 5-second voice
-                affirmation. Terms lock with a SHA-256 fingerprint, and every
-                MTN MoMo, Airtel Money, or bank payment gets ticked off together.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Editorial Craft & Trust Architecture */}
-      <section id="trust" className={styles.section}>
-        <div className="container">
-          <div className={styles.craftGrid}>
-            <div className={styles.craftPhotoFrame}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/editorial-seal.jpg"
-                alt="Deep forest green embossed wax seal resting beside archival cream stationery and a matte black pen"
-                className={styles.craftPhoto}
-              />
-            </div>
-
-            <div>
-              <span className="eyebrow">Built to Last</span>
-              <h2 className={styles.sectionTitle}>
-                A permanent witness that neither party can quietly edit.
-              </h2>
-              <p className={styles.sectionSubtitle}>
-                Screenshots get lost and chat histories get deleted. Every sealed
-                Handshake computes a cryptographic digest of both parties, the
-                exact terms, and the signing timestamp—verifiable anytime.
-              </p>
-
-              <ul className={styles.craftPoints}>
-                <li className={styles.craftPoint}>
-                  <span className={styles.craftIcon}>
-                    <Fingerprint size={18} />
-                  </span>
-                  <div>
-                    <h3 className={styles.craftPointTitle}>
-                      Cryptographic SHA-256 Seal &amp; Public Verifier
-                    </h3>
-                    <p className={styles.craftPointDesc}>
-                      Once counter-signed, Postgres immutability triggers and
-                      SHA-256 hashing guarantee that not a single Kwacha or word
-                      can be altered silently.
-                    </p>
-                  </div>
-                </li>
-
-                <li className={styles.craftPoint}>
-                  <span className={styles.craftIcon}>
-                    <Mic size={18} />
-                  </span>
-                  <div>
-                    <h3 className={styles.craftPointTitle}>
-                      Optional 5-Second Spoken Affirmation
-                    </h3>
-                    <p className={styles.craftPointDesc}>
-                      Prefer spoken trust? Counterparties can record a brief
-                      voice confirmation right in the browser, attached straight
-                      to the sealed deed.
-                    </p>
-                  </div>
-                </li>
-
-                <li className={styles.craftPoint}>
-                  <span className={styles.craftIcon}>
-                    <MessageSquareShare size={18} />
-                  </span>
-                  <div>
-                    <h3 className={styles.craftPointTitle}>
-                      Polite WhatsApp Reminders &amp; MoMo Tracking
-                    </h3>
-                    <p className={styles.craftPointDesc}>
-                      Log MTN MoMo, Airtel Money, or bank transfer references per
-                      installment and send respectful, pre-written WhatsApp
-                      reminders with one tap.
-                    </p>
-                  </div>
-                </li>
-
-                <li className={styles.craftPoint}>
-                  <span className={styles.craftIcon}>
-                    <FileCheck2 size={18} />
-                  </span>
-                  <div>
-                    <h3 className={styles.craftPointTitle}>
-                      Print-Ready Archival Certificate PDF
-                    </h3>
-                    <p className={styles.craftPointDesc}>
-                      Export any sealed Handshake as a crisp, notary-grade PDF
-                      for your personal archive, landlord records, or small-claims
-                      documentation.
-                    </p>
-                  </div>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Templates */}
-      <section id="templates" className={styles.section}>
-        <div className="container">
-          <div className={styles.sectionHeader}>
-            <span className="eyebrow">Ready-Made Templates</span>
-            <h2 className={styles.sectionTitle}>
-              Start from the deals people actually make every week.
-            </h2>
-            <p className={styles.sectionSubtitle}>
-              Every template comes pre-written in clear, human language—customizable
-              for Zambia, Kenya, Nigeria, South Africa, Zimbabwe, and beyond.
-            </p>
-          </div>
-
-          <div className={styles.templatesGrid}>
-            {DEAL_TEMPLATES.map((tpl) => (
+            {DEAL_TEMPLATES.map((tpl, idx) => (
               <Link
                 key={tpl.id}
                 href={`/create?template=${tpl.id}`}
-                className={styles.templateCard}
+                className={styles.indexRow}
               >
-                <div className={styles.templateTop}>
-                  <span className={styles.templateRoles}>
-                    {tpl.creatorRole} ↔ {tpl.counterpartyRole}
-                  </span>
-                  <h3 className={styles.templateTitle}>{tpl.name}</h3>
-                  <p className={styles.templateDesc}>{tpl.tagline}</p>
-                </div>
-
-                <div className={styles.templateFooter}>
-                  <span>Use this template</span>
-                  <ArrowRight size={15} />
-                </div>
+                <span className={styles.indexNum}>
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+                <span className={styles.indexName}>{tpl.name}</span>
+                <span className={styles.indexParties}>
+                  {tpl.creatorRole} / {tpl.counterpartyRole}
+                </span>
+                <span className={styles.indexDesc}>{tpl.tagline}</span>
+                <span className={styles.indexAction}>
+                  Draft
+                  <ArrowRight size={13} />
+                </span>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Closing CTA */}
-      <section className={styles.closingSection}>
+      {/* Process Strip */}
+      <section id="process" className={styles.band}>
         <div className="container">
-          <div className={styles.closingCard}>
-            <div className={styles.closingBody}>
-              <span className={styles.closingEyebrow}>
-                Zero Custody · Free to Draft
-              </span>
-              <h2 className={styles.closingTitle}>
-                Good friendships stay good when the terms are crystal clear.
-              </h2>
-              <p className={styles.closingDesc}>
-                Draft your first Handshake in thirty seconds, explore the live
-                signing demo, or verify an existing agreement hash right now.
-              </p>
-              <div className={styles.closingActions}>
-                <Link
-                  href="/create"
-                  className={`btn btn-lg ${styles.closingBtnLight}`}
-                >
-                  Create a Handshake
-                  <ArrowRight size={17} />
-                </Link>
-                <Link
-                  href="/deals"
-                  className={`btn btn-lg ${styles.closingBtnOutline}`}
-                >
-                  Explore Sample Vault
-                </Link>
+          <div className={styles.bandHead}>
+            <h2 className={styles.bandTitle}>
+              From verbal promise to settled ledger.
+            </h2>
+            <p className={styles.bandNote}>
+              Designed around how people actually transact in Lusaka, Kitwe,
+              Nairobi, and Lagos—without forcing either party into legal jargon.
+            </p>
+          </div>
+
+          <div className={styles.processStrip}>
+            <div className={styles.processCol}>
+              <div className={styles.processTop}>
+                <span className={styles.processStepNo}>01 / DRAFT</span>
+                <h3 className={styles.processTitle}>Write plain terms</h3>
+                <p className={styles.processText}>
+                  Set the amount, target date, ground rules, and installment
+                  schedule. Handshake computes an immediate SHA-256 digest of
+                  the canonical payload.
+                </p>
+              </div>
+              <div className={styles.processSpecimen}>
+                DEED HSK-8F4A-29C1
+                <br />
+                VALUE ZMW 6,500 · 2 MILESTONES
               </div>
             </div>
 
-            <div className={styles.closingImageWrap}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/trust-stationery.jpg"
-                alt="Archival stationery cards with brass ruler and deep forest green wax seal"
-                className={styles.closingImage}
-              />
+            <div className={styles.processCol}>
+              <div className={styles.processTop}>
+                <span className={styles.processStepNo}>02 / COUNTER-SIGN</span>
+                <h3 className={styles.processTitle}>Confirm via WhatsApp link</h3>
+                <p className={styles.processText}>
+                  Party B opens the link on their phone, verifies via 6-digit
+                  code, signs or attaches a brief voice affirmation, and locks
+                  the mutual seal.
+                </p>
+              </div>
+              <div className={styles.processSpecimen}>
+                OTP VERIFIED · SIGNATURE ATTACHED
+                <br />
+                <span className={styles.specimenAccent}>
+                  STATUS SEALED · SHA-256 LOCKED
+                </span>
+              </div>
+            </div>
+
+            <div className={styles.processCol}>
+              <div className={styles.processTop}>
+                <span className={styles.processStepNo}>03 / SETTLE</span>
+                <h3 className={styles.processTitle}>Log Mobile Money refs</h3>
+                <p className={styles.processText}>
+                  Record MTN MoMo, Airtel Money, Zamtel, or bank transfer codes
+                  per milestone. Both sides confirm receipt until the deed closes
+                  as Fulfilled.
+                </p>
+              </div>
+              <div className={styles.processSpecimen}>
+                AIRTEL MONEY · AM261221.C8190
+                <br />
+                <span className={styles.specimenAccent}>
+                  ZMW 2,250 · RECEIPT CONFIRMED
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Integrity Plate & Technical Specification */}
+      <section id="architecture" className={styles.bandLast}>
+        <div className="container">
+          <div className={styles.plateGrid}>
+            <figure className={styles.plateFigure}>
+              <div className={styles.plateFrame}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/editorial-seal.jpg"
+                  alt="Deep forest green embossed wax seal resting on cream archival envelope beside matte black pen"
+                  className={styles.plateImg}
+                />
+              </div>
+              <figcaption className={styles.plateCaption}>
+                FIG. 01 — Immutable covenant architecture. Sealed records are
+                protected by Postgres update triggers and client-side SHA-256
+                verification.
+              </figcaption>
+            </figure>
+
+            <div>
+              <h2 className={styles.bandTitle} style={{ marginBottom: "22px" }}>
+                Built like a registry, not a chat thread.
+              </h2>
+
+              <div className={styles.specList}>
+                <div className={styles.specRow}>
+                  <span className={styles.specNum}>01</span>
+                  <div>
+                    <h3 className={styles.specRowTitle}>
+                      Independent SHA-256 verification
+                    </h3>
+                    <p className={styles.specRowDesc}>
+                      Anyone with a Deal Code or printed PDF can recompute the
+                      canonical digest in the public verifier to confirm not a
+                      single figure or clause was altered after sealing.
+                    </p>
+                  </div>
+                </div>
+
+                <div className={styles.specRow}>
+                  <span className={styles.specNum}>02</span>
+                  <div>
+                    <h3 className={styles.specRowTitle}>
+                      Database-enforced term immutability
+                    </h3>
+                    <p className={styles.specRowDesc}>
+                      In Supabase Postgres, row-level triggers reject any update
+                      to sealed amounts, parties, or conditions, while the audit
+                      trail remains strictly append-only.
+                    </p>
+                  </div>
+                </div>
+
+                <div className={styles.specRow}>
+                  <span className={styles.specNum}>03</span>
+                  <div>
+                    <h3 className={styles.specRowTitle}>
+                      Handwritten signature &amp; spoken proof
+                    </h3>
+                    <p className={styles.specRowDesc}>
+                      Counterparties can draw a signature on touchscreens and
+                      optionally record a 5–10 second voice affirmation right in
+                      the browser—no external apps required.
+                    </p>
+                  </div>
+                </div>
+
+                <div className={styles.specRow}>
+                  <span className={styles.specNum}>04</span>
+                  <div>
+                    <h3 className={styles.specRowTitle}>
+                      Archival print &amp; PDF certificate
+                    </h3>
+                    <p className={styles.specRowDesc}>
+                      Every deed ships with a dedicated print stylesheet so
+                      either party can save a clean, one-page PDF record for
+                      personal files or small-claims documentation.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className={styles.bottomActionRow}>
+                <Link href="/create" className="btn btn-ink">
+                  Draft an agreement
+                  <ArrowRight size={15} />
+                </Link>
+                <Link href="/verify" className="btn btn-secondary">
+                  Verify a deed hash
+                </Link>
+                <Link href="/deals" className="btn btn-ghost">
+                  Browse sample ledger
+                </Link>
+              </div>
             </div>
           </div>
         </div>

@@ -7,86 +7,86 @@ export function SiteFooter() {
   return (
     <footer className={`${styles.footer} no-print`}>
       <div className="container">
-        <div className={styles.grid}>
+        <div className={styles.top}>
           <div className={styles.brandCol}>
             <Link href="/" className={styles.brandRow}>
-              <BrandMark size={28} />
-              <span className={styles.brandTitle}>Handshake</span>
+              <BrandMark size={18} />
+              <span>Handshake</span>
             </Link>
-            <p className={styles.brandDesc}>
-              Thirty-second, tamper-evident proof of agreement for everyday
-              deals. Built for WhatsApp-first trust across Zambia and Africa.
+            <p className={styles.brandNote}>
+              Written, mutually verified proof for informal agreements—built for
+              WhatsApp and Mobile Money workflows across Zambia and Africa.
             </p>
           </div>
 
           <div>
-            <h3 className={styles.colTitle}>Product</h3>
-            <ul className={styles.linkList}>
+            <h3 className={styles.colHeading}>Workspace</h3>
+            <ul className={styles.links}>
               <li>
                 <Link href="/create" className={styles.link}>
-                  Create a Handshake
+                  Draft an agreement
                 </Link>
               </li>
               <li>
                 <Link href="/deals" className={styles.link}>
-                  My Deals Ledger
+                  Personal ledger
                 </Link>
               </li>
               <li>
                 <Link href="/verify" className={styles.link}>
-                  Verify a Deed Hash
+                  Verify a deed hash
                 </Link>
               </li>
               <li>
                 <Link href="/deal/HSK-8F4A-29C1" className={styles.link}>
-                  Live Signing Demo
+                  Sample signing room
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h3 className={styles.colTitle}>Common Deals</h3>
-            <ul className={styles.linkList}>
+            <h3 className={styles.colHeading}>Templates</h3>
+            <ul className={styles.links}>
               <li>
                 <Link href="/create?template=friendly-loan" className={styles.link}>
-                  Friendly Loan
+                  Friendly loan
                 </Link>
               </li>
               <li>
                 <Link href="/create?template=artisan-deposit" className={styles.link}>
-                  Artisan &amp; Builder Deposit
+                  Artisan &amp; builder deposit
                 </Link>
               </li>
               <li>
                 <Link href="/create?template=installment-sale" className={styles.link}>
-                  Installment Sale
+                  Installment sale
                 </Link>
               </li>
               <li>
-                <Link href="/create?template=freelance-project" className={styles.link}>
-                  Freelance Deliverable
+                <Link href="/create?template=rental-deposit" className={styles.link}>
+                  Rental security deposit
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h3 className={styles.colTitle}>Trust &amp; Architecture</h3>
-            <ul className={styles.linkList}>
+            <h3 className={styles.colHeading}>Integrity</h3>
+            <ul className={styles.links}>
               <li>
                 <Link href="/verify" className={styles.link}>
-                  SHA-256 Seal Verification
+                  SHA-256 verification
                 </Link>
               </li>
               <li>
-                <Link href="/#how-it-works" className={styles.link}>
-                  How Mutual Locking Works
+                <Link href="/#architecture" className={styles.link}>
+                  Immutable ledger design
                 </Link>
               </li>
               <li>
-                <Link href="/#trust" className={styles.link}>
-                  Supabase &amp; Zero-Custody Design
+                <Link href="/#process" className={styles.link}>
+                  Zero-custody model
                 </Link>
               </li>
             </ul>
@@ -94,13 +94,13 @@ export function SiteFooter() {
         </div>
 
         <div className={styles.bottom}>
-          <p className={styles.disclaimer}>
-            Handshake creates a verifiable, timestamped mutual record of
-            informal promises. It is not a law firm or escrow custodian—for
-            high-value property or corporate transactions, consult a qualified
-            advocate.
+          <p className={styles.legal}>
+            Handshake records mutual consent with cryptographic timestamps and
+            payment references. It is not a law firm, court, or escrow custodian.
           </p>
-          <span className="font-mono">© {new Date().getFullYear()} Handshake</span>
+          <span className="font-mono">
+            Handshake · Lusaka / Pan-African Utility
+          </span>
         </div>
       </div>
     </footer>

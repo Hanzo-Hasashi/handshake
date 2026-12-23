@@ -1,297 +1,248 @@
-.deed {
+.sheet {
   background-color: var(--bg-surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-deed);
-  padding: 12px;
-  position: relative;
+  border: 1px solid var(--rule-medium);
+  border-top: 3px solid var(--ink-primary);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sheet);
   overflow: hidden;
 }
 
-.innerFrame {
-  border: 1px solid var(--border-double);
-  border-radius: calc(var(--radius-lg) - 6px);
-  padding: 28px 28px 24px;
-  position: relative;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(253, 252, 249, 0.96) 100%);
+.sheetSealed {
+  border-top-color: var(--seal);
 }
 
-.compact .innerFrame {
-  padding: 22px 22px 18px;
+.sheetDeclined {
+  border-top-color: var(--alert);
 }
 
-/* Header */
-.topBar {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--border-hairline);
-}
-
-.metaCluster {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.deedCodeRow {
+/* Registry Header */
+.registryBar {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 22px;
+  border-bottom: 1px solid var(--rule-hairline);
+  background-color: #faf9f6;
 }
 
-.deedCode {
+.registryLeft {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.deedNo {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   color: var(--ink-primary);
 }
 
-.categoryLabel {
+.deedCat {
   font-family: var(--font-mono);
   font-size: 0.68rem;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-muted);
 }
 
-/* Title & Summary */
-.body {
-  padding: 22px 0;
-  border-bottom: 1px solid var(--border-hairline);
+/* Covenant Body */
+.covenant {
+  padding: 22px 22px 20px;
+  border-bottom: 1px solid var(--rule-hairline);
 }
 
-.compact .body {
-  padding: 16px 0;
+.compact .covenant {
+  padding: 18px 20px 16px;
 }
 
 .title {
   font-family: var(--font-serif);
-  font-size: 1.78rem;
+  font-size: 1.55rem;
   font-weight: 500;
-  line-height: 1.18;
-  letter-spacing: -0.025em;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
   color: var(--ink-primary);
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .compact .title {
-  font-size: 1.44rem;
+  font-size: 1.32rem;
 }
 
 .summary {
-  font-size: 0.94rem;
-  line-height: 1.62;
+  font-size: 0.88rem;
+  line-height: 1.6;
   color: var(--ink-secondary);
 }
 
-/* Value & Date Band */
-.figuresBand {
+/* Ruled Tabular Cells */
+.ruledRow {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 16px;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--border-hairline);
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--rule-hairline);
 }
 
-.figureBlock {
+.cell {
+  padding: 14px 22px;
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
 
-.figureLabel {
+.compact .cell {
+  padding: 12px 20px;
+}
+
+.cell + .cell {
+  border-left: 1px solid var(--rule-hairline);
+}
+
+.cellLabel {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.1em;
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-muted);
 }
 
-.figureValue {
+.amountValue {
   font-family: var(--font-mono);
-  font-size: 1.38rem;
+  font-size: 1.24rem;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--ink-primary);
 }
 
-.compact .figureValue {
-  font-size: 1.18rem;
+.compact .amountValue {
+  font-size: 1.1rem;
 }
 
-.figureDate {
-  font-size: 0.98rem;
-  font-weight: 600;
+.dateValue {
+  font-size: 0.94rem;
+  font-weight: 500;
   color: var(--ink-primary);
-}
-
-/* Parties Strip */
-.partiesGrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--border-hairline);
-}
-
-.partyBlock {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.partyRole {
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
+  margin-top: 2px;
 }
 
 .partyName {
-  font-size: 0.96rem;
+  font-size: 0.92rem;
   font-weight: 600;
   color: var(--ink-primary);
-  line-height: 1.3;
+  margin-top: 2px;
 }
 
 .partyPhone {
   font-family: var(--font-mono);
-  font-size: 0.76rem;
-  color: var(--ink-secondary);
+  font-size: 0.74rem;
+  color: var(--ink-muted);
 }
 
-.partySignedBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 6px;
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--accent-seal);
-}
-
-.partyPendingBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 6px;
-  font-size: 0.76rem;
-  font-weight: 500;
-  color: var(--accent-brass);
-}
-
-.partyDeclinedBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 6px;
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--accent-crimson);
-}
-
-.signaturePreview {
+.signMetaOk {
   margin-top: 8px;
-  max-height: 44px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--rule-hairline);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--seal);
+}
+
+.signMetaPending {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--rule-hairline);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--pending);
+}
+
+.signMetaDeclined {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--rule-hairline);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--alert);
+}
+
+.signatureImg {
+  margin-top: 8px;
+  max-height: 38px;
   width: auto;
   object-fit: contain;
   object-position: left;
-  opacity: 0.92;
-}
-
-.voicePill {
-  margin-top: 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background-color: var(--accent-seal-soft);
-  border: 1px solid var(--accent-seal-border);
-  color: var(--accent-seal);
-  font-size: 0.76rem;
-  font-weight: 600;
 }
 
 .voiceAudio {
   margin-top: 8px;
   width: 100%;
-  height: 32px;
+  height: 30px;
 }
 
 /* Conditions */
-.conditionsSection {
-  padding: 18px 0;
-  border-bottom: 1px solid var(--border-hairline);
+.conditionsBlock {
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--rule-hairline);
 }
 
-.sectionHeading {
-  font-family: var(--font-mono);
-  font-size: 0.67rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-  margin-bottom: 10px;
+.compact .conditionsBlock {
+  padding: 14px 20px;
 }
 
 .conditionsList {
   list-style: none;
+  margin-top: 8px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
-.conditionItem {
+.conditionRow {
   display: grid;
-  grid-template-columns: 20px 1fr;
-  gap: 8px;
-  font-size: 0.89rem;
+  grid-template-columns: 22px 1fr;
+  gap: 6px;
+  font-size: 0.84rem;
   line-height: 1.5;
   color: var(--ink-secondary);
 }
 
-.conditionNum {
+.conditionIdx {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
-  color: var(--ink-muted);
+  font-size: 0.7rem;
+  color: var(--ink-faint);
   padding-top: 2px;
 }
 
-/* Evidence Attachment */
-.attachmentSection {
-  padding: 16px 0;
-  border-bottom: 1px solid var(--border-hairline);
+/* Attachment */
+.attachmentBlock {
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--rule-hairline);
 }
 
-.attachmentImage {
+.attachmentImg {
+  margin-top: 8px;
   width: 100%;
-  max-height: 240px;
+  max-height: 220px;
   object-fit: cover;
-  border-radius: 10px;
-  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--rule-hairline);
 }
 
-/* Decline notice */
-.declineNotice {
-  margin-top: 16px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background-color: var(--accent-crimson-soft);
-  border: 1px solid var(--accent-crimson-border);
-  color: var(--accent-crimson);
-  font-size: 0.86rem;
-  line-height: 1.5;
+.declineBox {
+  padding: 12px 22px;
+  background-color: var(--alert-bg);
+  border-bottom: 1px solid var(--alert-rule);
+  font-size: 0.83rem;
+  color: var(--alert);
 }
 
-/* Cryptographic Seal Footer */
-.sealFooter {
-  padding-top: 16px;
+/* Cryptographic Footer Strip */
+.digestBar {
+  padding: 13px 22px;
+  background-color: #f8f6f1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -299,82 +250,63 @@
   flex-wrap: wrap;
 }
 
-.sealIdentity {
-  display: flex;
-  align-items: center;
-  gap: 11px;
+.compact .digestBar {
+  padding: 11px 20px;
 }
 
-.waxBadge {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  background-color: var(--accent-seal);
-  color: var(--ink-inverse);
-  box-shadow: 0 4px 12px rgba(15, 81, 50, 0.25), 0 0 0 3px var(--accent-seal-soft);
-}
-
-.waxBadgePending {
-  background-color: var(--bg-subtle);
-  color: var(--accent-brass);
-  box-shadow: 0 0 0 1px var(--accent-brass-border);
-}
-
-.waxBadgeDeclined {
-  background-color: var(--accent-crimson-soft);
-  color: var(--accent-crimson);
-  box-shadow: 0 0 0 1px var(--accent-crimson-border);
-}
-
-.hashMeta {
+.digestLeft {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
-.hashTitle {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--ink-primary);
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.digestLabel {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
 }
 
-.hashValue {
+.digestHash {
   font-family: var(--font-mono);
   font-size: 0.71rem;
-  color: var(--ink-muted);
+  color: var(--ink-primary);
   word-break: break-all;
 }
 
-.integrityTag {
+.verifyBadgeOk {
   font-family: var(--font-mono);
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.05em;
-  color: var(--accent-seal);
-  background-color: var(--accent-seal-soft);
-  padding: 4px 9px;
-  border-radius: 6px;
+  color: var(--seal);
+  white-space: nowrap;
+}
+
+.verifyBadgeDraft {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
 }
 
 @media (max-width: 560px) {
-  .innerFrame {
-    padding: 20px 18px 18px;
-  }
-
-  .figuresBand,
-  .partiesGrid {
+  .ruledRow {
     grid-template-columns: 1fr;
-    gap: 14px;
   }
 
-  .title {
-    font-size: 1.46rem;
+  .cell + .cell {
+    border-left: none;
+    border-top: 1px solid var(--rule-hairline);
+  }
+
+  .registryBar,
+  .covenant,
+  .cell,
+  .conditionsBlock,
+  .digestBar {
+    padding-inline: 16px;
   }
 }

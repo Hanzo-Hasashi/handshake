@@ -2,16 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  Award,
-  Clock,
-  Plus,
-  RotateCcw,
-  Search,
-  ShieldCheck,
-  XCircle,
-} from "lucide-react";
+import { Plus, RotateCcw, Search } from "lucide-react";
 import type { DealStatus, HandshakeDeal } from "@/types/handshake";
 import { getStorageMode, listDeals, resetDemoDeals } from "@/lib/store";
 import {
@@ -24,11 +15,11 @@ import styles from "./page.module.css";
 type FilterOption = "all" | DealStatus;
 
 const FILTERS: Array<{ id: FilterOption; label: string }> = [
-  { id: "all", label: "All Deeds" },
-  { id: "awaiting_counterparty", label: "Awaiting Signature" },
-  { id: "sealed", label: "Sealed & Active" },
+  { id: "all", label: "All" },
+  { id: "awaiting_counterparty", label: "Awaiting signature" },
+  { id: "sealed", label: "Sealed" },
   { id: "fulfilled", label: "Fulfilled" },
-  { id: "declined", label: "Changes Requested" },
+  { id: "declined", label: "Changes requested" },
 ];
 
 export default function DealsVaultPage() {
@@ -81,60 +72,56 @@ export default function DealsVaultPage() {
   return (
     <div className={`container ${styles.page}`}>
       <div className={styles.headerRow}>
-        <div>
-          <span className="eyebrow">Personal Ledger</span>
-          <h1 className={styles.title}>My Handshakes</h1>
+        <div className={styles.titleGroup}>
+          <h1 className={styles.title}>Agreement ledger</h1>
+          <span className={styles.storageTag}>
+            {storageMode === "supabase"
+              ? "SUPABASE POSTGRES"
+              : "LOCAL VAULT · SUPABASE READY"}
+          </span>
         </div>
 
-        <div className={styles.headerRight}>
-          <span className={styles.modeTag}>
-            <span className={styles.modeDot} />
-            {storageMode === "supabase"
-              ? "Supabase Postgres Connected"
-              : "Interactive Vault · Supabase Ready"}
-          </span>
-
+        <div className={styles.headerActions}>
           {storageMode === "local" && (
             <button
               type="button"
               className="btn btn-secondary btn-sm"
               onClick={handleReset}
             >
-              <RotateCcw size={14} />
-              Reset Samples
+              <RotateCcw size={13} />
+              Reset samples
             </button>
           )}
-
-          <Link href="/create" className="btn btn-primary btn-sm">
-            <Plus size={15} />
-            New Handshake
+          <Link href="/create" className="btn btn-ink btn-sm">
+            <Plus size={14} />
+            New agreement
           </Link>
         </div>
       </div>
 
-      {/* Summary Strip */}
-      <div className={styles.summaryStrip}>
-        <div className={styles.summaryCell}>
-          <span className={styles.summaryLabel}>Total Deeds</span>
-          <span className={`${styles.summaryValue} tabular`}>{counts.total}</span>
+      {/* Inline Metric Strip */}
+      <div className={styles.metricsStrip}>
+        <div className={styles.metricItem}>
+          <span className={`${styles.metricNum} tabular`}>{counts.total}</span>
+          <span className={styles.metricLabel}>Total</span>
         </div>
-        <div className={styles.summaryCell}>
-          <span className={styles.summaryLabel}>Awaiting Signature</span>
-          <span className={`${styles.summaryValue} tabular`}>{counts.awaiting}</span>
+        <div className={styles.metricItem}>
+          <span className={`${styles.metricNum} tabular`}>{counts.awaiting}</span>
+          <span className={styles.metricLabel}>Awaiting signature</span>
         </div>
-        <div className={styles.summaryCell}>
-          <span className={styles.summaryLabel}>Sealed &amp; In Progress</span>
-          <span className={`${styles.summaryValue} tabular`}>{counts.sealed}</span>
+        <div className={styles.metricItem}>
+          <span className={`${styles.metricNum} tabular`}>{counts.sealed}</span>
+          <span className={styles.metricLabel}>Sealed</span>
         </div>
-        <div className={styles.summaryCell}>
-          <span className={styles.summaryLabel}>Fulfilled</span>
-          <span className={`${styles.summaryValue} tabular`}>{counts.fulfilled}</span>
+        <div className={styles.metricItem}>
+          <span className={`${styles.metricNum} tabular`}>{counts.fulfilled}</span>
+          <span className={styles.metricLabel}>Fulfilled</span>
         </div>
       </div>
 
-      {/* Filter & Search Bar */}
+      {/* Controls */}
       <div className={styles.controlsRow}>
-        <div className={styles.filterTabs} role="tablist" aria-label="Filter deals by status">
+        <div className={styles.filterBar} role="tablist" aria-label="Filter deals">
           {FILTERS.map((f) => (
             <button
               key={f.id}
@@ -152,36 +139,43 @@ export default function DealsVaultPage() {
         </div>
 
         <div className={styles.searchWrap}>
-          <Search size={15} className={styles.searchIcon} />
+          <Search size={14} className={styles.searchIcon} />
           <input
             type="search"
             className={`field-input ${styles.searchInput}`}
-            placeholder="Search by code, title, or person..."
+            placeholder="Filter by code, title, or name..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label="Search Handshakes"
+            aria-label="Search agreements"
           />
         </div>
       </div>
 
-      {/* Deal List */}
+      {/* Ruled Ledger Table */}
       {loading ? (
-        <div style={{ padding: "48px 0", color: "var(--ink-muted)" }}>
-          Loading Handshakes...
+        <div style={{ padding: "40px 0", color: "var(--ink-muted)" }}>
+          Loading ledger...
         </div>
       ) : filtered.length === 0 ? (
         <div className={styles.emptyState}>
-          <p style={{ fontSize: "1rem", fontWeight: 600 }}>No matching Handshakes</p>
-          <p style={{ fontSize: "0.88rem", color: "var(--ink-secondary)" }}>
-            Try another filter or draft a new agreement in thirty seconds.
+          <p style={{ fontWeight: 500 }}>No matching agreements</p>
+          <p style={{ fontSize: "0.84rem", color: "var(--ink-muted)" }}>
+            Clear your filter or draft a new agreement.
           </p>
-          <Link href="/create" className="btn btn-primary btn-sm">
-            <Plus size={14} />
-            Create a Handshake
+          <Link href="/create" className="btn btn-ink btn-sm">
+            New agreement
           </Link>
         </div>
       ) : (
-        <div className={styles.dealsList}>
+        <div className={styles.ledgerTable}>
+          <div className={styles.ledgerHead} aria-hidden="true">
+            <span>Deed no.</span>
+            <span>Agreement &amp; parties</span>
+            <span>Value</span>
+            <span>Settlement</span>
+            <span style={{ textAlign: "right" }}>Status</span>
+          </div>
+
           {filtered.map((deal) => {
             const confirmed = deal.milestones.filter(
               (m) => m.status === "confirmed"
@@ -191,70 +185,68 @@ export default function DealsVaultPage() {
 
             const badge =
               deal.status === "fulfilled"
-                ? { label: "Fulfilled", cls: "status-fulfilled", Icon: Award }
+                ? { label: "Fulfilled", cls: "status-fulfilled" }
                 : deal.status === "sealed"
-                  ? { label: "Sealed", cls: "status-sealed", Icon: ShieldCheck }
+                  ? { label: "Sealed", cls: "status-sealed" }
                   : deal.status === "declined"
-                    ? { label: "Changes Requested", cls: "status-declined", Icon: XCircle }
-                    : { label: "Awaiting Signature", cls: "status-awaiting", Icon: Clock };
-
-            const BadgeIcon = badge.Icon;
+                    ? { label: "Revisions", cls: "status-declined" }
+                    : { label: "Awaiting", cls: "status-awaiting" };
 
             return (
               <Link
                 key={deal.id}
                 href={`/deal/${deal.code}`}
-                className={styles.dealRow}
+                className={styles.ledgerRow}
               >
-                <div className={styles.dealMain}>
-                  <div className={styles.dealCodeLine}>
-                    <span className={styles.dealCode}>{deal.code}</span>
-                    <span className={styles.dealCategory}>
-                      · {CATEGORY_LABELS[deal.category]}
-                    </span>
-                  </div>
-                  <h2 className={styles.dealTitle}>{deal.title}</h2>
-                  <p className={styles.dealParties}>
-                    {deal.creatorName} ({deal.creatorRole}) ↔{" "}
-                    {deal.counterpartyName} ({deal.counterpartyRole})
-                  </p>
+                <div className={styles.codeCell}>
+                  <span className={styles.codeText}>{deal.code}</span>
+                  <span className={styles.catText}>
+                    {CATEGORY_LABELS[deal.category]}
+                  </span>
                 </div>
 
-                <div className={styles.dealFigures}>
-                  <span className={`${styles.dealAmount} tabular`}>
+                <div className={styles.titleCell}>
+                  <span className={styles.dealTitle}>{deal.title}</span>
+                  <span className={styles.dealParties}>
+                    {deal.creatorName} / {deal.counterpartyName}
+                  </span>
+                </div>
+
+                <div className={styles.valueCell}>
+                  <span className={`${styles.amountText} tabular`}>
                     {deal.amount > 0
                       ? formatMoney(deal.amount, deal.currency)
                       : "Non-monetary"}
                   </span>
-                  <span className={styles.dealDue}>
-                    Target {formatDisplayDate(deal.dueDate)}
+                  <span className={styles.dueText}>
+                    {formatDisplayDate(deal.dueDate)}
                   </span>
                 </div>
 
-                <div className={styles.dealProgressCol}>
-                  <span className={`status-stamp ${badge.cls}`} style={{ alignSelf: "flex-start" }}>
-                    <BadgeIcon size={12} />
-                    {badge.label}
-                  </span>
-                  {total > 0 && (
+                <div className={styles.settlementCell}>
+                  {total > 0 ? (
                     <>
-                      <div className={styles.miniTrack}>
+                      <div className={styles.track}>
                         <div
-                          className={styles.miniFill}
+                          className={styles.fill}
                           style={{ width: `${pct}%` }}
                         />
                       </div>
-                      <span className={styles.miniLabel}>
-                        {confirmed}/{total} milestones confirmed
+                      <span className={styles.settlementText}>
+                        {confirmed}/{total} confirmed
                       </span>
                     </>
+                  ) : (
+                    <span className={styles.settlementText}>No milestones</span>
                   )}
                 </div>
 
-                <span className="btn btn-ghost btn-sm" aria-hidden="true">
-                  Open
-                  <ArrowUpRight size={14} />
-                </span>
+                <div className={styles.statusCell}>
+                  <span className={`status-tag ${badge.cls}`}>
+                    <span className="status-dot" aria-hidden="true" />
+                    {badge.label}
+                  </span>
+                </div>
               </Link>
             );
           })}

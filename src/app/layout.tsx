@@ -1,55 +1,48 @@
 import type { Metadata, Viewport } from "next";
-import { Newsreader, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { IBM_Plex_Sans, IBM_Plex_Serif, IBM_Plex_Mono } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import "./globals.css";
 
-const newsreader = Newsreader({
+const plexSans = IBM_Plex_Sans({
   subsets: ["latin"],
-  variable: "--font-newsreader",
+  weight: ["400", "500", "600"],
+  variable: "--font-plex-sans",
   display: "swap",
+});
+
+const plexSerif = IBM_Plex_Serif({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-jakarta",
+  variable: "--font-plex-serif",
   display: "swap",
 });
 
-const jetbrains = JetBrains_Mono({
+const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  variable: "--font-jetbrains",
+  weight: ["400", "500", "600"],
+  variable: "--font-plex-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Handshake — 30-Second Proof of Agreement for Everyday Deals",
-    template: "%s · Handshake",
+    default: "Handshake — Written proof for everyday agreements",
+    template: "%s — Handshake",
   },
   description:
-    "Put everyday informal deals in writing in thirty seconds. Share via WhatsApp, seal with mutual OTP & voice proof, and track payments with a tamper-evident SHA-256 ledger.",
-  keywords: [
-    "informal agreement",
-    "digital handshake",
-    "proof of agreement",
-    "Zambia",
-    "Africa",
-    "WhatsApp contract",
-    "loan tracker",
-    "deposit agreement",
-  ],
+    "Draft clear informal agreements in thirty seconds, share one link on WhatsApp, and seal both parties with a verifiable SHA-256 record.",
   openGraph: {
-    title: "Handshake — Put Everyday Deals in Writing in 30 Seconds",
+    title: "Handshake — Written proof for everyday agreements",
     description:
-      "Tamper-evident digital handshakes for friendly loans, artisan deposits, freelance work, and installment sales. Share on WhatsApp and seal with mutual proof.",
+      "Tamper-evident digital handshakes for loans, artisan deposits, freelance work, and installment sales across Zambia and Africa.",
     type: "website",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F7F5F0",
+  themeColor: "#F4F2EC",
 };
 
 export default function RootLayout({
@@ -60,7 +53,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${newsreader.variable} ${jakarta.variable} ${jetbrains.variable}`}
+      className={`${plexSans.variable} ${plexSerif.variable} ${plexMono.variable}`}
     >
       <body>
         <SiteHeader />
