@@ -29,8 +29,14 @@
   align-items: center;
   gap: 2px;
   overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
   border-bottom: 1px solid var(--rule-medium);
   margin-bottom: 28px;
+}
+
+.templateBar::-webkit-scrollbar {
+  display: none;
 }
 
 .templateTab {

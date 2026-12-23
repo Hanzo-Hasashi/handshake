@@ -29,8 +29,10 @@ export function SiteHeader() {
 
           <nav className={styles.nav} aria-label="Primary Navigation">
             {NAV_ITEMS.map((item) => {
+              const base = item.href.split("/").slice(0, 2).join("/");
               const active =
-                !item.href.startsWith("/#") && pathname.startsWith(item.href.split("/").slice(0, 2).join("/"));
+                !item.href.startsWith("/#") &&
+                (pathname === base || pathname.startsWith(`${base}/`));
               return (
                 <Link
                   key={item.href}
