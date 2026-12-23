@@ -1,0 +1,392 @@
+.page {
+  padding: 32px 0 72px;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.backLink:hover {
+  color: var(--ink-primary);
+}
+
+.topActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.createdBanner {
+  margin-bottom: 22px;
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  background-color: var(--accent-seal-soft);
+  border: 1px solid var(--accent-seal-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.createdBannerText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--accent-seal);
+}
+
+.createdBannerTitle {
+  font-weight: 700;
+  font-size: 0.94rem;
+}
+
+.createdBannerSub {
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+}
+
+/* Main Split Room */
+.roomGrid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.primaryCol,
+.sideCol {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.panelCard {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.panelHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.panelTitle {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+/* Milestones */
+.progressWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.progressTop {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.progressTrack {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background-color: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--accent-seal);
+  transition: width 360ms var(--ease-out);
+}
+
+.milestoneList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.milestoneItem {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-inset);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.milestoneConfirmed {
+  background-color: var(--accent-seal-soft);
+  border-color: var(--accent-seal-border);
+}
+
+.milestoneTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.milestoneTitle {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--ink-primary);
+}
+
+.milestoneMeta {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.milestoneAmount {
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+.paymentRefBox {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--border-hairline);
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.milestoneActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.paymentForm {
+  padding: 14px;
+  border-radius: 10px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.paymentFormRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* Signing Box */
+.signCard {
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--accent-seal-border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.otpRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.demoOtpToast {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background-color: var(--accent-brass-soft);
+  border: 1px solid var(--accent-brass-border);
+  font-size: 0.82rem;
+  color: var(--accent-brass);
+  line-height: 1.45;
+}
+
+.otpVerifiedBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent-seal);
+}
+
+.checkboxRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.86rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.checkboxRow input {
+  margin-top: 3px;
+  accent-color: var(--accent-seal);
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.dividerRule {
+  border: none;
+  border-top: 1px solid var(--border-hairline);
+}
+
+/* Integrity Box */
+.hashBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background-color: var(--bg-inset);
+  border: 1px solid var(--border-hairline);
+}
+
+.hashBlockLabel {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ink-muted);
+}
+
+.hashBlockCode {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-primary);
+  word-break: break-all;
+  line-height: 1.5;
+}
+
+/* Audit Timeline */
+.timeline {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.timelineItem {
+  position: relative;
+  padding-left: 24px;
+  padding-bottom: 18px;
+  border-left: 1px solid var(--border-strong);
+  margin-left: 6px;
+}
+
+.timelineItem:last-child {
+  border-left-color: transparent;
+  padding-bottom: 0;
+}
+
+.timelineDot {
+  position: absolute;
+  left: -5.5px;
+  top: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--accent-seal);
+  border: 2px solid var(--bg-surface);
+  box-shadow: 0 0 0 1px var(--accent-seal);
+}
+
+.timelineActor {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.timelineSummary {
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  line-height: 1.48;
+  margin-top: 2px;
+}
+
+.timelineMeta {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.notFound {
+  max-width: 520px;
+  margin: 72px auto;
+  text-align: center;
+  padding: 36px 28px;
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+@media (max-width: 960px) {
+  .roomGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .paymentFormRow {
+    grid-template-columns: 1fr;
+  }
+
+  .panelCard,
+  .signCard {
+    padding: 20px 18px;
+  }
+}
